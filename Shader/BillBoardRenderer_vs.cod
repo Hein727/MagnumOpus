@@ -1,0 +1,64 @@
+//
+// FX Version: fx_5_0
+//
+// 4 local buffer(s)
+//
+cbuffer SCENE_CONSTANTS : register(b0)
+{
+    float4x4 view_projection;           // Offset:    0, size:   64
+    float4  camera_position;            // Offset:   64, size:   16
+    float4  options;                    // Offset:   80, size:   16
+}
+
+cbuffer LIGHT_CONSTANTS : register(b13)
+{
+    float4  ambientColor;               // Offset:    0, size:   16
+    uint4   lightCount;                 // Offset:   16, size:   16
+    DirectionalLight directionalLight;  // Offset:   32, size:   32
+    PointLight pointLight[8];           // Offset:   64, size:  384
+    SpotLight spotLight[8];             // Offset:  448, size:  636
+    HemisphereLight hemisphereLight[8]; // Offset: 1088, size:  384
+}
+
+cbuffer SHADOW_CONSTANTS : register(b12)
+{
+    float4x4 light_view_projection;     // Offset:    0, size:   64
+    float3  shadow_color;               // Offset:   64, size:   12
+    float   shadow_bias;                // Offset:   76, size:    4
+}
+
+cbuffer CAMERA_DIRECTION : register(b1)
+{
+    float4  camera_right;               // Offset:    0, size:   16
+    float4  camera_up;                  // Offset:   16, size:   16
+}
+
+//
+// 3 local object(s)
+//
+SamplerState sampler_states[7]
+{
+    {
+    },
+    {
+    },
+    {
+    },
+    {
+    },
+    {
+    },
+    {
+    },
+    {
+    }
+};
+SamplerComparisonState shadow_samplers[2]
+{
+    {
+    },
+    {
+    }
+};
+StructuredBuffer particles;
+
