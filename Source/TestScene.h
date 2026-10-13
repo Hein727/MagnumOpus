@@ -11,7 +11,6 @@
 #include "HitCheck/CollisionManager.h"
 #include "System/Serializer.h"
 #include "RenderingComponents/SceneComponents/Environment.h"
-#include "GameComponents/SceneGameComponents.h"
 
 class TestScene : public Scene
 {
@@ -52,8 +51,6 @@ private:
 	std::unique_ptr<CollisionManager> collisionManager;
 
 	std::unique_ptr<Environment> environment;
-
-	std::unique_ptr<SceneGameComponents> sceneGameComponents;	
 
 	static constexpr const char* saveFileName = "TestScene";
 };

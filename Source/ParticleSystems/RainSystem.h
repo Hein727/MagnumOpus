@@ -22,7 +22,7 @@ class RainSystem
 {
 public:
 	RainSystem(GameContext& gameContext);
-	~RainSystem();
+	~RainSystem() = default;
 	
 	void Update(float elapsedTime);
 	void Render(float elapsedTime);

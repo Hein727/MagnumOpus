@@ -2,25 +2,34 @@
 
 Player::Player(GameContext& gameContext, GameObject& gameObject) : gameContext(gameContext)
 {
-	playerData.modelData = gameObject.GetModelData("Player");
 }
 
 void Player::Update(float elapsedTime)
 {
-	// Update player logic here
+	
 }
 
 void Player::Render(float elapsedTime)
 {
-	if(playerData.modelData && playerData.modelData->GetModel())
+	for (auto& playerData : playerDatas)
 	{
-		gameContext.graphics.coordinate_system_transform(graphics::RHS_Y_UP, 0.01f);
-		playerData.modelData->GetModel()->Render(playerData.modelData->GetWorld());
-		gameContext.graphics.coordinate_system_transform(graphics::RHS_Y_UP);
-	}
+		auto modelData = playerData->GetModel();
+		if (modelData)
+		{
+			modelData->Render(playerData->GetWorld());
+		}
+	}	
 }
 
 void Player::DebugUI()
 {
 
+}
+
+void Player::TakeTurn(int currentTurnIndex)
+{
+	if (::GetAsyncKeyState('N') & 0x000008)
+	{
+		SetTurnTaken(true);
+	}
 }

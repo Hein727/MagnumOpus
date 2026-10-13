@@ -1,4 +1,5 @@
 #include "GameObject.h"
+#include "SubsystemsManager.h"
 #include "imgui.h"
 #include "imgui_internal.h"
 #include "../Imgui/src/ImGuizmo.h"
@@ -29,29 +30,17 @@ void GameObject::RestoreRuntimeData(GameContext& gameContext, AssetManager& asse
 		if (modelFilePaths.empty())
 			break;
 
-		datas.resize(dataInfos.size());
+		datas.reserve(dataInfos.size());
 
 		std::string ID = id;
 		ID = ID.substr(0, ID.find_last_of('_'));
 
 		auto& data = datas[index];
-		data.aabb = std::make_unique<AABB>(gameContext);
+		data->aabb = std::make_unique<AABB>(gameContext);
 
-		auto model = assetManager.GetModel(gameContext, ID, data.aabb);
+		auto model = assetManager.GetModel(gameContext, ID, data->aabb);
 
-		if (!model)
-		{
-			model = assetManager.GetModel(gameContext, ID, data.aabb);
-
-			if (model)
-			{
-				data.model = model;
-			}
-		}
-		else
-		{
-			data.model = model;
-		}
+		data->model = model;
 	}
 	changeInData = true;
 }
@@ -99,9 +88,53 @@ void GameObject::PlaceModel(const std::string ID, Grid& grid)
 			count++;
 		}
 
-		datas.push_back(std::move(modelData));
+		std::unique_ptr<ModelData> modelDataPtr = std::make_unique<ModelData>(std::move(modelData));	
+
+		datas.push_back(std::move(modelDataPtr));
 
 		int index = static_cast<int>(datas.size()) - 1;	
+
+		dataInfos.emplace(newID, index);
+
+		changeInData = true;
+	}
+}
+
+void GameObject::PlaceModel(const std::string ID, const DirectX::XMFLOAT3& position)
+{
+	ModelData modelData;
+	DirectX::XMMATRIX M = DirectX::XMMatrixIdentity();
+	modelData.aabb = std::make_unique<AABB>(*gameContext);
+	DirectX::XMFLOAT3 translation = position;
+	modelData.translation = translation;
+	modelData.scale = { 1, 1, 1 };
+	modelData.rotation = { 0, 0, 0 };
+	modelData.world = {
+		1, 0, 0, 0,
+		0, 1, 0, 0,
+		0, 0, 1, 0,
+		position.x, position.y, position.z, 1
+	};
+	modelData.hasCollider = true;
+
+	auto it = assetManager->GetModel(*gameContext, ID, modelData.aabb);
+	if (it != nullptr)
+	{
+		auto model = assetManager->GetModel(*gameContext, ID, modelData.aabb);
+		modelData.model = model;
+		std::string newID = ID;
+		int count = 1;
+		while (dataInfos.contains(newID))
+		{
+			newID = ID + "_" + std::to_string(count);
+			count++;
+		}
+
+		std::unique_ptr<ModelData> modelDataPtr = std::make_unique<ModelData>(std::move(modelData));
+
+		datas.push_back(std::move(modelDataPtr));
+
+		int index = static_cast<int>(datas.size()) - 1;
 
 		dataInfos.emplace(newID, index);
 
@@ -113,13 +146,13 @@ void GameObject::Update(float deltaTime)
 {	
 	for (auto& data : datas)
 	{
-		DirectX::XMMATRIX S{ DirectX::XMMatrixScaling(data.scale.x, data.scale.y, data.scale.z) };
-		DirectX::XMMATRIX R{ DirectX::XMMatrixRotationRollPitchYaw(data.rotation.x, data.rotation.y, data.rotation.z) };
-		DirectX::XMMATRIX T{ DirectX::XMMatrixTranslation(data.translation.x, data.translation.y, data.translation.z) };
+		DirectX::XMMATRIX S{ DirectX::XMMatrixScaling(data->scale.x, data->scale.y, data->scale.z) };
+		DirectX::XMMATRIX R{ DirectX::XMMatrixRotationRollPitchYaw(data->rotation.x, data->rotation.y, data->rotation.z) };
+		DirectX::XMMATRIX T{ DirectX::XMMatrixTranslation(data->translation.x, data->translation.y, data->translation.z) };
 		DirectX::XMMATRIX W = S * R * T;
-		DirectX::XMStoreFloat4x4(&data.world, W);
+		DirectX::XMStoreFloat4x4(&data->world, W);
 		
-		if(data.aabb != nullptr) data.aabb->Update(data.translation, data.scale);
+		if(data->aabb != nullptr) data->aabb->Update(data->translation, data->scale);
 	}
 }
 
@@ -127,32 +160,29 @@ void GameObject::ShadowMapRender(float deltaTime)
 {
 	for (auto& data : datas)
 	{
-		if (data.hasShadow != true) continue;	
+		if (data->hasShadow != true) continue;
 
-		if (auto modelPtr = data.model.lock())
+		if (auto modelPtr = data->model.lock())
 		{
-			modelPtr->Render(data.world);
+			modelPtr->Render(data->world);
 		}
 	}
 }
 
 void GameObject::Render(float deltaTime)
 {
-	/*auto& frustum = gameContext->frustumCulling.GetFrustum();
-
 	for (auto& data : datas)
 	{
-		if (!frustum.Intersects(data.GetAABB()->GetCollider())) continue;
+		if (data->tag != Tag::DEFAULT) continue;
 
-		if (auto modelPtr = data.model.lock())
+		if(gameContext->frustumCulling.IsInsideFrustum(data->aabb->GetCollider()))
 		{
-			modelPtr->Render(data.world);
+			if (auto modelPtr = data->model.lock())
+			{
+				modelPtr->Render(data->world);
+			}
 		}
-		if (data.aabb && data.aabb->renderBoundingBox)
-		{
-			data.aabb->Render(deltaTime);
-		}
-	}*/
+	}
 }
 
 inline void GetID(const std::unordered_map<std::string, int>& dataInfos, std::vector<std::string>& container)
@@ -164,11 +194,11 @@ inline void GetID(const std::unordered_map<std::string, int>& dataInfos, std::ve
 	}
 }
 
-inline void CheckForSelectedModel(const std::vector<ModelData>& datas, int& selectedDataIndex)
+inline void CheckForSelectedModel(const std::vector<std::unique_ptr<ModelData>>& datas, int& selectedDataIndex)
 {
 	for (size_t i = 0; i < datas.size(); ++i)
 	{
-		if (datas[i].IsSelected())
+		if (datas[i]->IsSelected())
 		{
 			selectedDataIndex = static_cast<int>(i);
 			break;
@@ -191,7 +221,7 @@ void GameObject::DebugUI()
 	if (!datas.empty() && selectedDataIndex >= 0)
 	{
 		int index = dataInfos[selectedID];
-		selected = &datas[index];
+		selected = datas[index].get();
 	}
 
 	if (gameContext->input.mouseControl.GetRightButtonPressed() && !(::GetAsyncKeyState(VK_LMENU) & 0x8000))
@@ -215,14 +245,14 @@ void GameObject::DebugUI()
 				int index = &data - &datas[0];
 				if (ImGui::TreeNode(container[index].c_str()))
 				{
-					ImGui::DragFloat3("Translation", &data.translation.x, 0.1f);
-					ImGui::DragFloat3("Rotation", &data.rotation.x, 0.1f);
-					ImGui::DragFloat3("Scale", &data.scale.x, 0.1f);
+					ImGui::DragFloat3("Translation", &data->translation.x, 0.1f);
+					ImGui::DragFloat3("Rotation", &data->rotation.x, 0.1f);
+					ImGui::DragFloat3("Scale", &data->scale.x, 0.1f);
 
-					if (auto model = data.model.lock())
+					if (auto model = data->model.lock())
 					{
-						ImGui::Checkbox("Render AABB", &data.aabb->renderBoundingBox);
-						ImGui::Checkbox("Has Shadow", &data.hasShadow);
+						ImGui::Checkbox("Render AABB", &data->aabb->renderBoundingBox);
+						ImGui::Checkbox("Has Shadow", &data->hasShadow);
 					}
 					if (ImGui::Button("Delete Model"))
 					{
@@ -231,11 +261,12 @@ void GameObject::DebugUI()
 
 					const char* tagNames[] = { "Default", "Player", "Enemy", "Environment" , "Spawner" };
 
-					int currentTagIndex = static_cast<int>(data.tag);	
+					int currentTagIndex = static_cast<int>(data->tag);	
 
 					if (ImGui::Combo("Tag", &currentTagIndex, tagNames, IM_ARRAYSIZE(tagNames)))
 					{
-						data.tag = static_cast<Tag>(currentTagIndex);
+						data->tag = static_cast<Tag>(currentTagIndex);
+						SubsystemsManager::GetInstance().InvokerSystem(*data);
 					}
 
 					ImGui::TreePop();
@@ -392,10 +423,13 @@ ModelData* GameObject::GetModelData(const std::string& ID)
 		throw std::runtime_error("ModelData with ID " + ID + " not found.");
 	}
 	int index = it->second;
-	return &datas[index];
+	return datas[index].get();
 }	
 
-void GameObject::InvokerSystem(const ModelData* data)
+void GameObject::ReorganizeDataByTags()
 {
-
+	for (auto& data : datas)
+	{
+		SubsystemsManager::GetInstance().InvokerSystem(*data);	
+	}
 }

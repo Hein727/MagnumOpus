@@ -1,5 +1,5 @@
 #include "Framework.h"
-#include "../TestScene.h"
+#include "../Scenes/BattleScene.h"
 #include "../Imgui/src/ImGuizmo.h"
 
 framework::framework(HWND hwnd) : hwnd(hwnd)
@@ -29,7 +29,7 @@ bool framework::initialized()
 	ImGui_ImplDX11_Init(graph.GetDevice(), graph.GetDeviceContext());
 
 	// scene manager initialize(the first scene to load)
-	sceneManager.ChangeScene(std::make_unique<TestScene>(gameContext, sceneManager, assetManager));
+	sceneManager.ChangeScene(std::make_unique<BattleScene>(gameContext, sceneManager, assetManager));
 
 	return true;
 }

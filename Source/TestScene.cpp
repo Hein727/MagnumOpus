@@ -5,6 +5,8 @@
 #include "LevelEditor/MouseControl.h"
 #include "RenderingComponents/ShadingSetup.h"
 #include "System/SceneIO.h"
+#include "System/SubsystemsManager.h"
+
 #include <imgui.h>
 
 TestScene::TestScene(GameContext& gameContext, SceneManager& sceneManager, AssetManager& assetManager) :
@@ -35,8 +37,6 @@ void TestScene::Init()
 
 	environment->Init(*gameContext, *testObject, lightConstants, lightConstantBuffer);
 
-	sceneGameComponents = std::make_unique<SceneGameComponents>(*gameContext, *testObject);
-
 	/*D3D11_TEXTURE2D_DESC desc{};
 	desc.MipLevels = 0;
 	desc.MiscFlags = D3D11_RESOURCE_MISC_GENERATE_MIPS;*/
@@ -45,6 +45,8 @@ void TestScene::Init()
 	//loadTextureFromFile(device, L"Data/environments/test texture/diffuse_iem.dds", srvs[1].GetAddressOf(), &desc);
 	//loadTextureFromFile(device, L"Data/environments/test texture/specular_pmrem.dds", srvs[2].GetAddressOf(), &desc);
 	//loadTextureFromFile(device, L"Data/environments/test texture/lut_ggx.dds", srvs[3].GetAddressOf(), &desc);
+
+	SubsystemsManager::GetInstance().init(*gameContext, *testObject);
 
 	levelEditorBridge->Init();
 }
@@ -55,7 +57,7 @@ void TestScene::Update(float deltaTime)
 
 	environment->CaptureEnvironmentProbes(deltaTime);
 
-	sceneGameComponents->Update(deltaTime);
+	SubsystemsManager::GetInstance().Update(deltaTime);	
 
 #ifdef _DEBUG
 
@@ -78,7 +80,7 @@ void TestScene::MainRender(float deltaTime)
 
 	testObject->Render(deltaTime);
 
-	sceneGameComponents->Render(deltaTime);
+	SubsystemsManager::GetInstance().Render(deltaTime);
 
 #ifdef _DEBUG
 
@@ -117,7 +119,7 @@ void TestScene::DebugUI()
 {
 	testObject->DebugUI();
 
-	sceneGameComponents->DebugUI();
+	SubsystemsManager::GetInstance().DebugUI();
 
 #ifdef _DEBUG
 
@@ -172,7 +174,9 @@ void TestScene::LoadScene()
 #else
 	LoadSceneData(saveFileName, *this, true);
 #endif
+
 	testObject->RestoreRuntimeData(*gameContext, *assetManager);
+	testObject->ReorganizeDataByTags();
 
 	collisionManager->UpdateDatas(testObject->GetDatas());
 }

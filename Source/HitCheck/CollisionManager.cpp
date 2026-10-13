@@ -13,18 +13,18 @@ void CollisionManager::CheckCursorWithModel()
 	XMVECTOR Dir = XMLoadFloat3(&dir);	
 	float distance = 10.0f;
 
-	if (datas->empty())
+	if (datas == nullptr)
 		return;
 
 	for (auto& data : *datas)
 	{
 		if (XMVector3Equal(Origin, Dir)) break;
 
-		if (data.GetAABB())
+		if (data->GetAABB())
 		{
-			if(data.GetAABB()->GetCollider().Intersects(Origin, Dir, distance))
+			if(data->GetAABB()->GetCollider().Intersects(Origin, Dir, distance))
 			{
-				data.AABBvsCursor();
+				data->AABBvsCursor();
 				break;
 			}
 		}

@@ -221,7 +221,7 @@ dcl_temps 19
 //   v5.x <- pin.shadow_texcoord.x; v5.y <- pin.shadow_texcoord.y; v5.z <- pin.shadow_texcoord.z; 
 //   o0.x <- <main return value>.x; o0.y <- <main return value>.y; o0.z <- <main return value>.z; o0.w <- <main return value>.w
 //
-#line 58 "C:\Users\2240705\Desktop\Magnum Opus\Source\Shader\GltfModel_ps.hlsl"
+#line 58 "C:\Users\2240705\Desktop\Magnum Opus\MagnumOpus\Source\Shader\GltfModel_ps.hlsl"
 mov r0.x, l(2.200000)  // r0.x <- GAMMA
 
 #line 60
@@ -410,7 +410,7 @@ mov r6.xyz, r6.xyzx
 mov r7.xyz, r7.xyzx
 itof r8.xyz, l(1, 1, 1, 0)
 
-#line 19 "C:\Users\2240705\Desktop\Magnum Opus\Source\Shader\ShaderingFunctions.hlsli"
+#line 19 "C:\Users\2240705\Desktop\Magnum Opus\MagnumOpus\Source\Shader\ShaderingFunctions.hlsli"
 mov r9.xyz, -r6.xyzx
 dp3 r1.w, r4.xyzx, r9.xyzx
 max r1.w, r1.w, l(0.000000)
@@ -420,7 +420,7 @@ min r1.w, r1.w, l(1.000000)  // r1.w <- power
 mul r9.xyz, r1.wwww, r7.xyzx
 mul r8.xyz, r8.xyzx, r9.xyzx  // r8.x <- <CalcLambert return value>.x; r8.y <- <CalcLambert return value>.y; r8.z <- <CalcLambert return value>.z
 
-#line 135 "C:\Users\2240705\Desktop\Magnum Opus\Source\Shader\GltfModel_ps.hlsl"
+#line 135 "C:\Users\2240705\Desktop\Magnum Opus\MagnumOpus\Source\Shader\GltfModel_ps.hlsl"
 mov r8.xyz, r8.xyzx  // r8.x <- directionalDiuffse.x; r8.y <- directionalDiuffse.y; r8.z <- directionalDiuffse.z
 
 #line 136
@@ -431,7 +431,7 @@ mov r6.xyz, r6.xyzx
 mov r7.xyz, r7.xyzx
 itof r9.xyz, l(1, 1, 1, 0)
 
-#line 31 "C:\Users\2240705\Desktop\Magnum Opus\Source\Shader\ShaderingFunctions.hlsli"
+#line 31 "C:\Users\2240705\Desktop\Magnum Opus\MagnumOpus\Source\Shader\ShaderingFunctions.hlsli"
 itof r1.w, l(128)
 
 #line 33
@@ -456,7 +456,7 @@ exp r1.w, r1.w  // r1.w <- power
 mul r6.xyz, r1.wwww, r7.xyzx
 mul r6.xyz, r9.xyzx, r6.xyzx  // r6.x <- <CalcPhongSpecular return value>.x; r6.y <- <CalcPhongSpecular return value>.y; r6.z <- <CalcPhongSpecular return value>.z
 
-#line 136 "C:\Users\2240705\Desktop\Magnum Opus\Source\Shader\GltfModel_ps.hlsl"
+#line 136 "C:\Users\2240705\Desktop\Magnum Opus\MagnumOpus\Source\Shader\GltfModel_ps.hlsl"
 mov r6.xyz, r6.xyzx  // r6.x <- directionalSpecular.x; r6.y <- directionalSpecular.y; r6.z <- directionalSpecular.z
 
 #line 138
@@ -544,7 +544,7 @@ loop
   mov r13.xyz, r13.xyzx
   itof r15.xyz, l(1, 1, 1, 0)
 
-#line 19 "C:\Users\2240705\Desktop\Magnum Opus\Source\Shader\ShaderingFunctions.hlsli"
+#line 19 "C:\Users\2240705\Desktop\Magnum Opus\MagnumOpus\Source\Shader\ShaderingFunctions.hlsli"
   mov r16.xyz, -r12.xyzx
   dp3 r5.w, r14.xyzx, r16.xyzx
   max r5.w, r5.w, l(0.000000)
@@ -554,7 +554,7 @@ loop
   mul r14.xyz, r5.wwww, r13.xyzx
   mul r14.xyz, r15.xyzx, r14.xyzx  // r14.x <- <CalcLambert return value>.x; r14.y <- <CalcLambert return value>.y; r14.z <- <CalcLambert return value>.z
 
-#line 160 "C:\Users\2240705\Desktop\Magnum Opus\Source\Shader\GltfModel_ps.hlsl"
+#line 160 "C:\Users\2240705\Desktop\Magnum Opus\MagnumOpus\Source\Shader\GltfModel_ps.hlsl"
   mul r14.xyz, r6.wwww, r14.xyzx
   add r10.xyz, r10.xyzx, r14.xyzx
 
@@ -566,7 +566,7 @@ loop
   mov r13.xyz, r13.xyzx
   itof r16.xyz, l(1, 1, 1, 0)
 
-#line 31 "C:\Users\2240705\Desktop\Magnum Opus\Source\Shader\ShaderingFunctions.hlsli"
+#line 31 "C:\Users\2240705\Desktop\Magnum Opus\MagnumOpus\Source\Shader\ShaderingFunctions.hlsli"
   itof r5.w, l(128)
 
 #line 33
@@ -591,7 +591,7 @@ loop
   mul r12.xyz, r5.wwww, r13.xyzx
   mul r12.xyz, r16.xyzx, r12.xyzx  // r12.x <- <CalcPhongSpecular return value>.x; r12.y <- <CalcPhongSpecular return value>.y; r12.z <- <CalcPhongSpecular return value>.z
 
-#line 161 "C:\Users\2240705\Desktop\Magnum Opus\Source\Shader\GltfModel_ps.hlsl"
+#line 161 "C:\Users\2240705\Desktop\Magnum Opus\MagnumOpus\Source\Shader\GltfModel_ps.hlsl"
   mul r12.xyz, r6.wwww, r12.xyzx
   add r11.xyz, r11.xyzx, r12.xyzx
 
@@ -694,7 +694,7 @@ loop
   mov r15.xyz, r15.xyzx
   itof r17.xyz, l(1, 1, 1, 0)
 
-#line 19 "C:\Users\2240705\Desktop\Magnum Opus\Source\Shader\ShaderingFunctions.hlsli"
+#line 19 "C:\Users\2240705\Desktop\Magnum Opus\MagnumOpus\Source\Shader\ShaderingFunctions.hlsli"
   mov r18.xyz, -r14.xyzx
   dp3 r6.w, r16.xyzx, r18.xyzx
   max r6.w, r6.w, l(0.000000)
@@ -704,7 +704,7 @@ loop
   mul r16.xyz, r6.wwww, r15.xyzx
   mul r16.xyz, r17.xyzx, r16.xyzx  // r16.x <- <CalcLambert return value>.x; r16.y <- <CalcLambert return value>.y; r16.z <- <CalcLambert return value>.z
 
-#line 182 "C:\Users\2240705\Desktop\Magnum Opus\Source\Shader\GltfModel_ps.hlsl"
+#line 182 "C:\Users\2240705\Desktop\Magnum Opus\MagnumOpus\Source\Shader\GltfModel_ps.hlsl"
   mul r16.xyz, r5.wwww, r16.xyzx
   add r12.xyz, r12.xyzx, r16.xyzx
 
@@ -716,7 +716,7 @@ loop
   mov r15.xyz, r15.xyzx
   itof r18.xyz, l(1, 1, 1, 0)
 
-#line 31 "C:\Users\2240705\Desktop\Magnum Opus\Source\Shader\ShaderingFunctions.hlsli"
+#line 31 "C:\Users\2240705\Desktop\Magnum Opus\MagnumOpus\Source\Shader\ShaderingFunctions.hlsli"
   itof r6.w, l(128)
 
 #line 33
@@ -741,7 +741,7 @@ loop
   mul r14.xyz, r6.wwww, r15.xyzx
   mul r14.xyz, r18.xyzx, r14.xyzx  // r14.x <- <CalcPhongSpecular return value>.x; r14.y <- <CalcPhongSpecular return value>.y; r14.z <- <CalcPhongSpecular return value>.z
 
-#line 183 "C:\Users\2240705\Desktop\Magnum Opus\Source\Shader\GltfModel_ps.hlsl"
+#line 183 "C:\Users\2240705\Desktop\Magnum Opus\MagnumOpus\Source\Shader\GltfModel_ps.hlsl"
   mul r14.xyz, r5.wwww, r14.xyzx
   add r13.xyz, r13.xyzx, r14.xyzx
 

@@ -9,6 +9,13 @@
 #include <unordered_map>
 #include "Serializer.h"
 
+#define IMMORTAL -1
+#define NO_ATTACK -1
+#define NO_LEVEL -1
+#define DEFAULT_HP 100
+#define DEFAULT_ATTACK 10
+#define DEFAULT_LEVEL 1	
+
 enum Tag
 {
 	DEFAULT = 0,
@@ -19,16 +26,29 @@ enum Tag
 	TAG_COUNT	
 };
 
+struct ObjectStats
+{
+	bool isAlive = false;
+	int hp = IMMORTAL;
+	int attack = NO_ATTACK;
+	int	level = NO_LEVEL;
+	uint8_t statusEffects = 0; // bitmask for status effects
+};
+
 struct ModelData
 {
 protected:
+
+	// Serialization data
 	DirectX::XMFLOAT3 translation;
 	DirectX::XMFLOAT3 scale;
 	DirectX::XMFLOAT3 rotation;
 	Tag tag = Tag::DEFAULT;	
-	std::unique_ptr<AABB> aabb;
 	bool hasCollider = false;
 	bool hasShadow = true;
+
+	// Runtime data
+	std::unique_ptr<AABB> aabb;
 	DirectX::XMFLOAT4X4 world = {
 		1, 0, 0, 0,
 		0, 1, 0, 0,
@@ -37,6 +57,7 @@ protected:
 	};
 	std::weak_ptr<GltfModel> model;
 	bool selected = false;
+	ObjectStats stats;
 
 	friend class GameObject;
 
@@ -58,6 +79,8 @@ public:
 	DirectX::XMFLOAT3& GetRotation() { return rotation; }
 	DirectX::XMFLOAT3& GetScale() { return scale; }
 	Tag& GetTag() { return tag; }	
+	ObjectStats& GetStats() { return stats; }
+	void ClearStats() { stats = ObjectStats(); }
 
 	virtual void AABBvsCursor() 
 	{
@@ -72,7 +95,7 @@ public:
 	template<class T> 	
 	void serialize(T& archive)
 	{
-		archive(translation, scale, rotation, hasCollider, tag);
+		archive(translation, scale, rotation, hasCollider, tag, hasShadow);
 	}
 };
 
@@ -86,10 +109,11 @@ public:
 	void RestoreRuntimeData(GameContext& gameContext, AssetManager& assetManager);
 
 	void PlaceModel(const std::string ID, Grid& grid);
+	void PlaceModel(const std::string ID, const DirectX::XMFLOAT3& position);
 	void Update(float deltaTime);
 	void ShadowMapRender(float deltaTime);
 	void Render(float deltaTime);
-	void DebugUI();	
+	void DebugUI();
 
 	void LoadModelFromFile(const std::string& filePath);
 
@@ -106,18 +130,15 @@ public:
 
 	void DeleteDataByID(const std::string& ID);
 
-	void InvokerSystem(const ModelData* data);
-
-	void DetectionSystem(const ModelData* data);
-
-	void RemoveProtocol(const ModelData* data);	
-
+	// For reoganizing the data after 
+	void ReorganizeDataByTags();
 
 protected:
 	GameContext* gameContext = nullptr;
 	AssetManager* assetManager = nullptr;
 
-	std::vector<ModelData> datas;
+	// Changing the main data structure check everything that uses it 
+	std::vector<std::unique_ptr<ModelData>> datas;
 	std::unordered_map<std::string ,int> dataInfos;
 
 	std::unordered_map<std::string, std::string> modelFilePaths;
@@ -136,7 +157,7 @@ protected:
 
 public:
 
-	std::vector<ModelData>& GetDatas() { return datas; }
+	std::vector<std::unique_ptr<ModelData>>& GetDatas() { return datas; }
 
 	ModelData* GetSelectedData() { return selected; }
 

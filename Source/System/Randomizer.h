@@ -1,7 +1,7 @@
 #pragma once
 #include <random>
 
-float Randomizer(float min, float max)
+inline float Randomizer(float min, float max)
 {
 	std::random_device rd;
 

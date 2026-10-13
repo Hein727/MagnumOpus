@@ -6,7 +6,7 @@
 class CollisionManager
 {
 public:
-	CollisionManager(GameContext& gameContext, std::vector<ModelData>& datas) : gameContext(gameContext), datas(&datas)
+	CollisionManager(GameContext& gameContext, std::vector<std::unique_ptr<ModelData>>& datas) : gameContext(gameContext), datas(&datas)
 	{
 		/*for(int i = 0; i < (int)Layer::LAYER_COUNT; ++i)
 		{
@@ -26,7 +26,7 @@ public:
 
 	void CheckCursorWithModel();
 
-	void UpdateDatas(std::vector<ModelData>& datas)
+	void UpdateDatas(std::vector<std::unique_ptr<ModelData>>& datas)
 	{
 		this->datas = &datas;
 	}
@@ -37,5 +37,5 @@ private :
 
 	GameContext& gameContext;
 
-	std::vector<ModelData>* datas = nullptr;
+	std::vector<std::unique_ptr<ModelData>>* datas = nullptr;
 };

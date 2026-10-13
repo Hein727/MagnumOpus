@@ -34,6 +34,9 @@
     <Filter Include="Source\GameComponents">
       <UniqueIdentifier>{92fb6403-9006-4b68-88ab-290657e66254}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Scenes">
+      <UniqueIdentifier>{7abc9d5d-99bd-47c5-a4c6-be55f9755f4c}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Source\System\Main.cpp">
@@ -183,8 +186,29 @@
     <ClCompile Include="Source\GameComponents\Player.cpp">
       <Filter>Source\GameComponents</Filter>
     </ClCompile>
-    <ClCompile Include="Source\GameComponents\SceneGameComponents.cpp">
+    <ClCompile Include="Source\System\SubsystemsManager.cpp">
+      <Filter>Source\System</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\GameComponents\Enemy.cpp">
       <Filter>Source\GameComponents</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\GameComponents\Oracle.cpp">
+      <Filter>Source\GameComponents</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\GameComponents\CombatSystem.cpp">
+      <Filter>Source\GameComponents</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\GameComponents\TurnSystem.cpp">
+      <Filter>Source\GameComponents</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\System\Animator.cpp">
+      <Filter>Source\System</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Scenes\BattleScene.cpp">
+      <Filter>Source\Scenes</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Scenes\SceneFunctionsManager.cpp">
+      <Filter>Source\Scenes</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -371,8 +395,32 @@
     <ClInclude Include="Source\GameComponents\Player.h">
       <Filter>Source\GameComponents</Filter>
     </ClInclude>
-    <ClInclude Include="Source\GameComponents\SceneGameComponents.h">
+    <ClInclude Include="Source\System\SubsystemsManager.h">
+      <Filter>Source\System</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\GameComponents\Enemy.h">
       <Filter>Source\GameComponents</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\GameComponents\Oracle.h">
+      <Filter>Source\GameComponents</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\GameComponents\CombatSystem.h">
+      <Filter>Source\GameComponents</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\GameComponents\TurnSystem.h">
+      <Filter>Source\GameComponents</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\GameComponents\Combatant.h">
+      <Filter>Source\GameComponents</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\Animator.h">
+      <Filter>Source\System</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Scenes\BattleScene.h">
+      <Filter>Source\Scenes</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Scenes\SceneFunctionsManager.h">
+      <Filter>Source\Scenes</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

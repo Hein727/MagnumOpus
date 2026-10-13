@@ -1,0 +1,62 @@
+#include "TurnSystem.h"	
+
+TurnSystem::TurnSystem(GameObject& gameObject) : gameObject(gameObject)
+{
+}
+
+void TurnSystem::Start(Combatant& player, Combatant& enemy)
+{
+	// Simple one for testing purposes 
+	this->player = &player;
+	this->enemy = &enemy;
+
+	// Let the player go first for now 
+	playerTurn = true;
+
+	currentTurnIndex = 0;
+}
+
+void TurnSystem::Update(float elapsedTime)
+{
+	if (playerTurn)
+	{
+		if (player->GetTurnTaken())
+		{
+			// Increase the index to move to next character
+			++currentTurnIndex;
+
+			player->TakeTurn(currentTurnIndex);
+
+			// Normal Actions will reduce a full action point 
+			remainingActionCount -= 2;
+		}
+		else
+			player->TakeTurn(currentTurnIndex);
+
+		currentTurnIndex = currentTurnIndex > player->GetCombatantDatas().size() ? 0 : currentTurnIndex;
+	}
+	else
+	{
+		if (enemy->GetTurnTaken())
+		{
+			// Increase the index to move to next character
+			++currentTurnIndex;
+
+			enemy->TakeTurn(currentTurnIndex);
+
+			// Normal Actions will reduce a full action point 
+			remainingActionCount -= 2;
+		}
+		else
+			enemy->TakeTurn(currentTurnIndex);
+
+		currentTurnIndex = currentTurnIndex > enemy->GetCombatantDatas().size() ? 0 : currentTurnIndex;
+	}
+}
+
+void TurnSystem::End()
+{
+	// Another clear for safety and reset the turn index
+	
+	
+}

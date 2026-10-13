@@ -160,8 +160,11 @@
     <ClCompile Include="Imgui\src\ImGuizmo.cpp" />
     <ClCompile Include="Imgui\src\ImSequencer.cpp" />
     <ClCompile Include="Imgui\src\ImVectorEditor.cpp" />
+    <ClCompile Include="Source\GameComponents\CombatSystem.cpp" />
+    <ClCompile Include="Source\GameComponents\Enemy.cpp" />
+    <ClCompile Include="Source\GameComponents\Oracle.cpp" />
     <ClCompile Include="Source\GameComponents\Player.cpp" />
-    <ClCompile Include="Source\GameComponents\SceneGameComponents.cpp" />
+    <ClCompile Include="Source\GameComponents\TurnSystem.cpp" />
     <ClCompile Include="Source\HitCheck\AABB.cpp" />
     <ClCompile Include="Source\HitCheck\CollisionManager.cpp" />
     <ClCompile Include="Source\LevelEditor\CameraControl.cpp" />
@@ -186,6 +189,9 @@
     <ClCompile Include="Source\RenderingComponents\SpriteBatch.cpp" />
     <ClCompile Include="Source\RenderingComponents\Static_Mesh.cpp" />
     <ClCompile Include="Source\RenderingComponents\Texture.cpp" />
+    <ClCompile Include="Source\Scenes\BattleScene.cpp" />
+    <ClCompile Include="Source\Scenes\SceneFunctionsManager.cpp" />
+    <ClCompile Include="Source\System\Animator.cpp" />
     <ClCompile Include="Source\System\AssetManager.cpp" />
     <ClCompile Include="Source\System\Audio.cpp" />
     <ClCompile Include="Source\System\AudioResource.cpp" />
@@ -196,6 +202,7 @@
     <ClCompile Include="Source\System\GameObject.cpp" />
     <ClCompile Include="Source\System\Main.cpp" />
     <ClCompile Include="Source\System\SceneManager.cpp" />
+    <ClCompile Include="Source\System\SubsystemsManager.cpp" />
     <ClCompile Include="Source\TestScene.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -215,8 +222,12 @@
     <ClInclude Include="Imgui\src\ImSequencer.h" />
     <ClInclude Include="Imgui\src\ImVectorEditor.h" />
     <ClInclude Include="Imgui\src\ImZoomSlider.h" />
+    <ClInclude Include="Source\GameComponents\Combatant.h" />
+    <ClInclude Include="Source\GameComponents\CombatSystem.h" />
+    <ClInclude Include="Source\GameComponents\Enemy.h" />
+    <ClInclude Include="Source\GameComponents\Oracle.h" />
     <ClInclude Include="Source\GameComponents\Player.h" />
-    <ClInclude Include="Source\GameComponents\SceneGameComponents.h" />
+    <ClInclude Include="Source\GameComponents\TurnSystem.h" />
     <ClInclude Include="Source\HitCheck\AABB.h" />
     <ClInclude Include="Source\HitCheck\CollisionManager.h" />
     <ClInclude Include="Source\LevelEditor\CameraControl.h" />
@@ -243,6 +254,9 @@
     <ClInclude Include="Source\RenderingComponents\SpriteBatch.h" />
     <ClInclude Include="Source\RenderingComponents\Static_Mesh.h" />
     <ClInclude Include="Source\RenderingComponents\Texture.h" />
+    <ClInclude Include="Source\Scenes\BattleScene.h" />
+    <ClInclude Include="Source\Scenes\SceneFunctionsManager.h" />
+    <ClInclude Include="Source\System\Animator.h" />
     <ClInclude Include="Source\System\AssetManager.h" />
     <ClInclude Include="Source\System\Audio.h" />
     <ClInclude Include="Source\System\AudioResource.h" />
@@ -259,6 +273,7 @@
     <ClInclude Include="Source\System\SceneIO.h" />
     <ClInclude Include="Source\System\SceneManager.h" />
     <ClInclude Include="Source\System\Serializer.h" />
+    <ClInclude Include="Source\System\SubsystemsManager.h" />
     <ClInclude Include="Source\System\Timer.h" />
     <ClInclude Include="Source\TestScene.h" />
   </ItemGroup>

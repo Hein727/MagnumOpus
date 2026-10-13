@@ -57,7 +57,7 @@ dcl_temps 5
 //   v1.x <- pin.texcoord.x; v1.y <- pin.texcoord.y; 
 //   o0.x <- <main return value>.x; o0.y <- <main return value>.y; o0.z <- <main return value>.z; o0.w <- <main return value>.w
 //
-#line 8 "C:\Users\2240705\Desktop\Magnum Opus\Source\Shader\Blur_ps.hlsl"
+#line 8 "C:\Users\2240705\Desktop\Magnum Opus\MagnumOpus\Source\Shader\Blur_ps.hlsl"
 mov r0.x, l(0)  // r0.x <- mip_level
 
 #line 9

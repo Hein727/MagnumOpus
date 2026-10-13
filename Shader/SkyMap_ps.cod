@@ -56,7 +56,7 @@ dcl_temps 3
 //   v3.x <- pin.worldPosition.x; v3.y <- pin.worldPosition.y; v3.z <- pin.worldPosition.z; v3.w <- pin.worldPosition.w; 
 //   o0.x <- <main return value>.x; o0.y <- <main return value>.y; o0.z <- <main return value>.z; o0.w <- <main return value>.w
 //
-#line 7 "C:\Users\2240705\Desktop\Magnum Opus\Source\Shader\SkyMap_ps.hlsl"
+#line 7 "C:\Users\2240705\Desktop\Magnum Opus\MagnumOpus\Source\Shader\SkyMap_ps.hlsl"
 mov r0.xyz, -cb0[4].xyzx
 add r0.xyz, r0.xyzx, v3.xyzx
 dp3 r0.w, r0.xyzx, r0.xyzx
@@ -69,7 +69,7 @@ nop
 nop 
 mov r0.xyz, r0.xyzx
 
-#line 135 "C:\Users\2240705\Desktop\Magnum Opus\Source\Shader\ShaderingFunctions.hlsli"
+#line 135 "C:\Users\2240705\Desktop\Magnum Opus\MagnumOpus\Source\Shader\ShaderingFunctions.hlsli"
 mov r0.w, -r0.z
 max r0.w, r0.w, r0.z
 mov r1.x, -r0.x
@@ -160,7 +160,7 @@ mov r0.x, -r0.x
 add r1.y, r0.x, l(1.000000)
 sample_indexable(texture2d)(float,float,float,float) r0.xyzw, r1.xyxx, t0.xyzw, s0  // r0.x <- <SampleSkybox return value>.x; r0.y <- <SampleSkybox return value>.y; r0.z <- <SampleSkybox return value>.z; r0.w <- <SampleSkybox return value>.w
 
-#line 8 "C:\Users\2240705\Desktop\Magnum Opus\Source\Shader\SkyMap_ps.hlsl"
+#line 8 "C:\Users\2240705\Desktop\Magnum Opus\MagnumOpus\Source\Shader\SkyMap_ps.hlsl"
 mov o0.xyzw, r0.xyzw
 ret 
 // Approximately 96 instruction slots used
