@@ -175,9 +175,12 @@ void GameObject::Render(float deltaTime)
 	{
 		if (data->tag != Tag::DEFAULT) continue;
 
-		if(gameContext->frustumCulling.IsInsideFrustum(data->aabb->GetCollider()))
+
+		auto modelPtr = data->model.lock();
+
+		if (modelPtr)
 		{
-			if (auto modelPtr = data->model.lock())
+			if(gameContext->frustumCulling.IsInsideFrustum(data->aabb->GetCollider()))
 			{
 				modelPtr->Render(data->world);
 			}
@@ -265,6 +268,7 @@ void GameObject::DebugUI()
 
 					if (ImGui::Combo("Tag", &currentTagIndex, tagNames, IM_ARRAYSIZE(tagNames)))
 					{
+						SubsystemsManager::GetInstance().DeletionSystem(*data);
 						data->tag = static_cast<Tag>(currentTagIndex);
 						SubsystemsManager::GetInstance().InvokerSystem(*data);
 					}

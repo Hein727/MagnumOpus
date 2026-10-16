@@ -13,12 +13,13 @@ void Player::Render(float elapsedTime)
 {
 	for (auto& playerData : playerDatas)
 	{
-		auto modelData = playerData->GetModel();
-		if (modelData)
+		auto modelPtr = playerData->GetModel();
+
+		if (modelPtr != nullptr)
 		{
-			modelData->Render(playerData->GetWorld());
+			modelPtr->Render(playerData->GetWorld());
 		}
-	}	
+	}
 }
 
 void Player::DebugUI()

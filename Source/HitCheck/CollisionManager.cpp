@@ -20,9 +20,11 @@ void CollisionManager::CheckCursorWithModel()
 	{
 		if (XMVector3Equal(Origin, Dir)) break;
 
-		if (data->GetAABB())
+		auto box = data->GetAABB()->GetCollider();
+
+		if (box)
 		{
-			if(data->GetAABB()->GetCollider().Intersects(Origin, Dir, distance))
+			if(box->Intersects(Origin, Dir, distance))
 			{
 				data->AABBvsCursor();
 				break;

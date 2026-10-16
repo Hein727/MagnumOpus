@@ -73,7 +73,7 @@ public:
 	// Accessors
 	bool IsSelected() const { return selected; }
 	AABB* GetAABB() const { return aabb.get(); }
-	GltfModel* GetModel() const { return model.lock().get(); }
+	std::shared_ptr<GltfModel> GetModel() const { return model.lock(); }
 	DirectX::XMFLOAT4X4& GetWorld() { return world; }
 	DirectX::XMFLOAT3& GetTranslation() { return translation; }	
 	DirectX::XMFLOAT3& GetRotation() { return rotation; }

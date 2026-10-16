@@ -98,11 +98,8 @@ HRESULT loadTextureFromMemory(ID3D11Device* device, const void* data, size_t siz
 	HRESULT hr{ S_OK };
 	ComPtr<ID3D11Resource> resource;
 
-	if (hr != S_OK)
-	{
-		hr = CreateWICTextureFromMemory(device, reinterpret_cast<const uint8_t*>(data), size, resource.GetAddressOf(), srv);
-		_ASSERT_EXPR(SUCCEEDED(hr), trace_back(hr));
-	}
+	hr = CreateWICTextureFromMemory(device, reinterpret_cast<const uint8_t*>(data), size, resource.GetAddressOf(), srv);
+	_ASSERT_EXPR(SUCCEEDED(hr), trace_back(hr));
 
 	return hr;
 }

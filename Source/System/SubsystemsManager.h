@@ -2,6 +2,7 @@
 #include "../System/GameContext.h"
 #include "GameObject.h"
 #include "../GameComponents/Player.h"
+#include "../GameComponents/Enemy.h"
 #include <memory>
 
 class SubsystemsManager
@@ -19,8 +20,10 @@ public:
 	struct Subsystems
 	{
 		std::unique_ptr<Player> player;
+		std::unique_ptr<Enemy> enemy;
 
 		Player* GetPlayer() const { return player.get(); }
+		Enemy* GetEnemy() const { return enemy.get(); }
 	};
 	std::unique_ptr<Subsystems> subsystems = std::make_unique<Subsystems>();
 

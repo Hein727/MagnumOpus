@@ -43,6 +43,14 @@ void SubsystemsManager::InvokerSystem(ModelData& data)
 			}
 			break;
 		}
+		case Tag::ENEMY:
+		{
+			if (subsystems->enemy)
+			{
+				subsystems->enemy->SetEnemyModelData(&data);
+			}
+			break;
+		}
 	}
 }	
 
@@ -55,6 +63,14 @@ void SubsystemsManager::DeletionSystem(ModelData& data)
 			if (subsystems->player)
 			{
 				subsystems->player->DeleteRefPlayerData(&data);
+			}
+			break;
+		}
+		case Tag::ENEMY:
+		{
+			if (subsystems->enemy)
+			{
+				subsystems->enemy->DeleteRefEnemyData(&data);
 			}
 			break;
 		}

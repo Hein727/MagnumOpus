@@ -19,9 +19,11 @@ public:
 		return collider->Intersects(other);
 	};
 
-	DirectX::BoundingBox GetCollider() const
+	DirectX::BoundingBox* GetCollider() const
 	{
-		return *collider;
+		if (collider) return collider.get();
+
+		else return nullptr;
 	}
 
 	bool renderBoundingBox = false;
