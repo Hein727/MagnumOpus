@@ -15,14 +15,6 @@ void SubsystemsManager::Update(float elapsedTime)
 	}
 }
 
-void SubsystemsManager::Render(float elapsedTime)
-{
-	if (subsystems->player)
-	{
-		subsystems->player->Render(elapsedTime);
-	}
-}
-
 void SubsystemsManager::DebugUI()
 {
 	if (subsystems->player)

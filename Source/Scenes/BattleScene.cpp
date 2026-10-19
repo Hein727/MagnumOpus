@@ -1,6 +1,7 @@
 #include "BattleScene.h"
 #include "../System/SceneIO.h"
 #include "SceneFunctionsManager.h"
+#include "../RenderingComponents/ShadingSetup.h"
 
 #include <DirectXMath.h>
 #include <imgui.h>
@@ -30,7 +31,7 @@ void BattleScene::Update(float elapsedTime)
 
 void BattleScene::ShadowRender(float elapsedTime)
 {
-	battleObject->ShadowMapRender(elapsedTime);
+	UpdateConstantBuffer(*gameContext, lightConstantBuffer, lightConstants, LIGHT_SHADER_SLOT);
 	environment->ShadowRender(elapsedTime);
 }
 

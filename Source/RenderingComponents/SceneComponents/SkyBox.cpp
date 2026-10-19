@@ -68,9 +68,6 @@ void SkyBox::Render(float elapsedTime)
 		{
 			DirectX::XMStoreFloat4x4(&skyMapConstants.inverse_view_projection, DirectX::XMMatrixInverse(nullptr, V * P));
 		}
-
-
-
 		context->UpdateSubresource(skyMapConstantBuffer.Get(), 0, 0, &skyMapConstants, 0, 0);
 		context->VSSetConstantBuffers(1, 1, skyMapConstantBuffer.GetAddressOf());
 		context->PSSetConstantBuffers(1, 1, skyMapConstantBuffer.GetAddressOf());

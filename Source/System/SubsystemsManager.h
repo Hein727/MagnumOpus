@@ -39,8 +39,6 @@ public:
 
 	void Update(float elapsedTime);
 
-	void Render(float elapsedTime);
-
 	void DebugUI();
 
 private :

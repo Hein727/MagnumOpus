@@ -7,6 +7,7 @@
 
 #define SUN_LIGHTING_COLOR DirectX::XMFLOAT4(1.0f, 1.0f, 1.0f, 1.0f)
 #define SUN_LIGHTING_DIRECTION DirectX::XMFLOAT4(0.3f, -1.0f, 0.2f, 0.0f)
+#define LIGHT_SHADER_SLOT 13
 
 class Scene
 {

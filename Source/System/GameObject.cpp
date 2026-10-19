@@ -41,6 +41,8 @@ void GameObject::RestoreRuntimeData(GameContext& gameContext, AssetManager& asse
 		auto model = assetManager.GetModel(gameContext, ID, data->aabb);
 
 		data->model = model;
+
+		SubsystemsManager::GetInstance().InvokerSystem(*data);
 	}
 	changeInData = true;
 }
@@ -160,7 +162,7 @@ void GameObject::ShadowMapRender(float deltaTime)
 {
 	for (auto& data : datas)
 	{
-		if (data->hasShadow != true) continue;
+		if (!data->hasShadow) continue;
 
 		if (auto modelPtr = data->model.lock())
 		{
@@ -173,9 +175,6 @@ void GameObject::Render(float deltaTime)
 {
 	for (auto& data : datas)
 	{
-		if (data->tag != Tag::DEFAULT) continue;
-
-
 		auto modelPtr = data->model.lock();
 
 		if (modelPtr)

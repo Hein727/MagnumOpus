@@ -71,7 +71,7 @@ void ShadowMap::Begin()
 	auto context = gameContext->graphics.GetDeviceContext();
 	{
 		context->ClearDepthStencilView(shadowDSV.Get(), D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL, 1.0f, 0);
-		context->OMSetRenderTargets(0, nullptr, shadowDSV.Get());	
+		context->OMSetRenderTargets(0, nullptr, shadowDSV.Get());
 
 		D3D11_VIEWPORT viewport{};
 		viewport.TopLeftX = 0;

@@ -12,7 +12,6 @@ public:
 	~Player() = default;
 
 	void Update(float elapsedTime);
-	void Render(float elapsedTime);
 	void DebugUI();
 	void TakeTurn(int currentTurnIndex);
 

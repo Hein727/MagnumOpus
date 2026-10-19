@@ -9,19 +9,6 @@ void Player::Update(float elapsedTime)
 	
 }
 
-void Player::Render(float elapsedTime)
-{
-	for (auto& playerData : playerDatas)
-	{
-		auto modelPtr = playerData->GetModel();
-
-		if (modelPtr != nullptr)
-		{
-			modelPtr->Render(playerData->GetWorld());
-		}
-	}
-}
-
 void Player::DebugUI()
 {
 

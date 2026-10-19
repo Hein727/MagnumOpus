@@ -32,8 +32,6 @@ void ManagerUpdate(std::unique_ptr<GameObject>& gameObject, std::unique_ptr<Leve
 {
 	gameObject->Update(elapsedTime);
 
-	environment->CaptureEnvironmentProbes(elapsedTime);
-
 	SubsystemsManager::GetInstance().Update(elapsedTime);
 
 #ifdef _DEBUG
@@ -46,11 +44,11 @@ void ManagerUpdate(std::unique_ptr<GameObject>& gameObject, std::unique_ptr<Leve
 void ManagerMainRender(std::unique_ptr<GameObject>& gameObject, std::unique_ptr<Environment>& environment,
 	std::unique_ptr<LevelEditorBridge>& levelEditorBridge, float elapsedTime)
 {
+	environment->CaptureEnvironmentProbes(elapsedTime);	
+
 	environment->Render(elapsedTime);
 
 	gameObject->Render(elapsedTime);
-
-	SubsystemsManager::GetInstance().Render(elapsedTime);
 
 #ifdef _DEBUG
 

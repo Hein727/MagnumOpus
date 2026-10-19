@@ -55,8 +55,6 @@ void TestScene::Update(float deltaTime)
 {
 	testObject->Update(deltaTime);
 
-	environment->CaptureEnvironmentProbes(deltaTime);
-
 	SubsystemsManager::GetInstance().Update(deltaTime);	
 
 #ifdef _DEBUG
@@ -68,8 +66,7 @@ void TestScene::Update(float deltaTime)
 
 void TestScene::ShadowRender(float deltaTime)
 {
-	int lightShaderSlot = 13;
-	UpdateConstantBuffer(*gameContext, lightConstantBuffer, lightConstants, lightShaderSlot);
+	UpdateConstantBuffer(*gameContext, lightConstantBuffer, lightConstants, LIGHT_SHADER_SLOT);
 
 	environment->ShadowRender(deltaTime);
 }
@@ -79,8 +76,6 @@ void TestScene::MainRender(float deltaTime)
 	environment->Render(deltaTime);
 
 	testObject->Render(deltaTime);
-
-	SubsystemsManager::GetInstance().Render(deltaTime);
 
 #ifdef _DEBUG
 

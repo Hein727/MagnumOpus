@@ -27,6 +27,10 @@ void Environment::Update(float deltaTime)
 
 void Environment::CaptureEnvironmentProbes(float deltaTime)
 {
+	for(auto& probe : environmentProbes)
+	{
+		probe->Update(deltaTime);
+	}
 }	
 
 void Environment::ShadowRender(float deltaTime)
@@ -48,8 +52,6 @@ void Environment::Render(float deltaTime)
 
 	for (auto& probe : environmentProbes)
 	{
-		probe->Update(deltaTime);
-
 #ifdef _DEBUG
 		probe->Render(deltaTime);
 #endif

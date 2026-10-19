@@ -9,18 +9,6 @@ void Enemy::Update(float elapsedTime)
 
 }
 
-void Enemy::Render(float elapsedTime)
-{
-	for (auto& enemyData : enemyDatas)
-	{
-		auto modelData = enemyData->GetModel();
-		if (modelData)
-		{
-			modelData->Render(enemyData->GetWorld());
-		}
-	}
-}
-
 void Enemy::DebugUI()
 {
 	
