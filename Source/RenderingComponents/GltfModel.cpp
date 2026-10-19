@@ -129,7 +129,6 @@ void GltfModel::FetchNodes(const tinygltf::Model& gltfModel)
 				node.translation.x = static_cast<float>(gltfNode.translation.at(0));
 				node.translation.y = static_cast<float>(gltfNode.translation.at(1));
 				node.translation.z = static_cast<float>(gltfNode.translation.at(2));
-			
 			}
 		}
 	}
@@ -156,6 +155,7 @@ void GltfModel::CumulateTransform(std::vector<Node>& nodes)
 				parentGlobalTransforms.pop();
 			}
 	}	};
+
 	for (std::vector<int>::value_type nodeIndex : scenes.at(defaultScene).nodes)
 	{
 		parentGlobalTransforms.push(XMFLOAT4X4{ 1, 0, 0, 0,

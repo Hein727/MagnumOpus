@@ -21,6 +21,11 @@ void AABB::SetMinMax(DirectX::XMFLOAT3& min, DirectX::XMFLOAT3& max)
 
 void AABB::Update(DirectX::XMFLOAT3& pos, DirectX::XMFLOAT3& scale, float uniformScaling)
 {
+	if (!model)
+	{
+		return;
+	}
+
 	DirectX::XMFLOAT3 extents
 	{
 		(model->max.x - model->min.x) * 0.5f, (model->max.y - model->min.y) * 0.5f, (model->max.z - model->min.z) * 0.5f

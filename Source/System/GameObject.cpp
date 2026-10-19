@@ -7,6 +7,8 @@
 #include <filesystem>
 #include <fstream>
 #include <sstream>
+#include <algorithm>
+#include <cctype>
 
 void GameObject::Init(GameContext& gameContext, AssetManager& assetManager)
 {
@@ -24,26 +26,43 @@ void GameObject::RestoreRuntimeData(GameContext& gameContext, AssetManager& asse
 		assetManager.loadModel(gameContext,
 			filePath);
 	}
-
 	for (auto& [id, index] : dataInfos)
 	{
-		if (modelFilePaths.empty())
-			break;
-
-		datas.reserve(dataInfos.size());
+		if (index < 0 || static_cast<size_t>(index) >= datas.size())
+			continue;
 
 		std::string ID = id;
-		ID = ID.substr(0, ID.find_last_of('_'));
+		const size_t separator = ID.find_last_of('_');
+
+		if (separator != std::string::npos &&
+			separator + 1 < ID.size() &&
+			std::all_of(ID.begin() + separator + 1, ID.end(), [](unsigned char character)
+				{
+					return std::isdigit(character);
+				}))
+		{
+			ID.erase(separator);
+		}
 
 		auto& data = datas[index];
+
+		auto model = assetManager.GetModel(ID);
+
+		if (model == nullptr)
+		{
+			OutputDebugStringA(("Model with ID: " + ID + " not found in AssetManager.\n").c_str());
+		}
+
 		data->aabb = std::make_unique<AABB>(gameContext);
 
-		auto model = assetManager.GetModel(gameContext, ID, data->aabb);
-
+		auto min = model->minPos;
+		auto max = model->maxPos;
+		data->aabb->SetMinMax(min, max);
 		data->model = model;
 
-		SubsystemsManager::GetInstance().InvokerSystem(*data);
+		SubsystemsManager::GetInstance().InvokerSystem(*data);	
 	}
+
 	changeInData = true;
 }
 
