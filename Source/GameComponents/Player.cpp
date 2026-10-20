@@ -7,6 +7,7 @@ Player::Player(GameContext& gameContext, GameObject& gameObject) : gameContext(g
 void Player::Update(float elapsedTime)
 {
 	
+	
 }
 
 void Player::DebugUI()

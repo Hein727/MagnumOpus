@@ -86,7 +86,7 @@ void GameObject::PlaceModel(const std::string ID, Grid& grid)
 	DirectX::XMFLOAT3 translation = location;
 	modelData.translation = translation;
 	modelData.scale = { 1, 1, 1 };
-	modelData.rotation = { 0, 0, 0 };
+	modelData.rotation = { 0, 0, 0, 0 };
 	modelData.world = {
 		1, 0, 0, 0,
 		0, 1, 0, 0,
@@ -129,7 +129,7 @@ void GameObject::PlaceModel(const std::string ID, const DirectX::XMFLOAT3& posit
 	DirectX::XMFLOAT3 translation = position;
 	modelData.translation = translation;
 	modelData.scale = { 1, 1, 1 };
-	modelData.rotation = { 0, 0, 0 };
+	modelData.rotation = { 0, 0, 0, 0 };
 	modelData.world = {
 		1, 0, 0, 0,
 		0, 1, 0, 0,
@@ -168,7 +168,8 @@ void GameObject::Update(float deltaTime)
 	for (auto& data : datas)
 	{
 		DirectX::XMMATRIX S{ DirectX::XMMatrixScaling(data->scale.x, data->scale.y, data->scale.z) };
-		DirectX::XMMATRIX R{ DirectX::XMMatrixRotationRollPitchYaw(data->rotation.x, data->rotation.y, data->rotation.z) };
+		DirectX::XMMATRIX R = DirectX::XMMatrixRotationQuaternion(
+			DirectX::XMQuaternionNormalize(DirectX::XMLoadFloat4(&data->rotation)));
 		DirectX::XMMATRIX T{ DirectX::XMMatrixTranslation(data->translation.x, data->translation.y, data->translation.z) };
 		DirectX::XMMATRIX W = S * R * T;
 		DirectX::XMStoreFloat4x4(&data->world, W);
@@ -201,6 +202,8 @@ void GameObject::Render(float deltaTime)
 			if(gameContext->frustumCulling.IsInsideFrustum(data->aabb->GetCollider()))
 			{
 				modelPtr->Render(data->world);
+
+				if(data->aabb->renderBoundingBox)data->aabb->Render(deltaTime);
 			}
 		}
 	}
@@ -330,31 +333,28 @@ void GameObject::DebugUI()
 
 			ImGuizmo::SetGizmoSizeClipSpace(0.2f);
 
-			ImGui::Text("Selected Model ID: %s", selectedID.c_str());
-			ImGui::DragFloat3("Translation", &selected->translation.x, 0.1f);
-			ImGui::DragFloat3("Rotation", &selected->rotation.x, 0.1f);
-			ImGui::DragFloat3("Scale", &selected->scale.x, 0.1f);
-
 			if (ImGuizmo::Manipulate(
 				&view._11, &projection._11,
 				currentGizmoOperation, ImGuizmo::LOCAL,
 				&selected->world._11))
 			{
-				float t[3], r[3], s[3];
-				ImGuizmo::DecomposeMatrixToComponents(&selected->world._11, t, r, s);
-
-				selected->translation = { t[0], t[1], t[2] };
-				selected->rotation = {
-					DirectX::XMConvertToRadians(r[0]),
-					DirectX::XMConvertToRadians(r[1]),
-					DirectX::XMConvertToRadians(r[2])
-				};
-				selected->scale = { s[0], s[1], s[2] };
+				DirectX::XMVECTOR s, r, t;
+				if (DirectX::XMMatrixDecompose(&s, &r, &t, DirectX::XMLoadFloat4x4(&selected->world)))
+				{
+					DirectX::XMStoreFloat3(&selected->scale, s);
+					DirectX::XMStoreFloat4(&selected->rotation, r);
+					DirectX::XMStoreFloat3(&selected->translation, t);
+				}
 			}
 			if (ImGui::Button("Delete Model"))
 			{
 				DeleteDataByID(container[selectedDataIndex].c_str());
 			}
+
+			ImGui::Text("Selected Model ID: %s", selectedID.c_str());
+			ImGui::DragFloat3("Translation", &selected->translation.x, 0.1f);
+			ImGui::DragFloat3("Rotation", &selected->rotation.x, 0.1f);
+			ImGui::DragFloat3("Scale", &selected->scale.x, 0.1f);
 		}
 	}
 	ImGui::End();

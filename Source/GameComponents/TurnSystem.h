@@ -13,7 +13,8 @@ public:
 
 	void Start(Combatant& player, Combatant& enemy);
 	void Update(float elapsedTime);	
-	void End();
+	bool End();
+	void DebugUI();	
 
 private:
 	GameObject& gameObject;
@@ -29,4 +30,6 @@ private:
 	Combatant* enemy = nullptr;
 
 	int currentTurnIndex = 0;
+
+	bool combatEnded = true;
 };

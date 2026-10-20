@@ -1,4 +1,5 @@
-#include "TurnSystem.h"	
+#include "TurnSystem.h"
+#include "imgui.h"
 
 TurnSystem::TurnSystem(GameObject& gameObject) : gameObject(gameObject)
 {
@@ -14,6 +15,7 @@ void TurnSystem::Start(Combatant& player, Combatant& enemy)
 	playerTurn = true;
 
 	currentTurnIndex = 0;
+	combatEnded = false;
 }
 
 void TurnSystem::Update(float elapsedTime)
@@ -52,11 +54,35 @@ void TurnSystem::Update(float elapsedTime)
 
 		currentTurnIndex = currentTurnIndex > enemy->GetCombatantDatas().size() ? 0 : currentTurnIndex;
 	}
+
+	if(::GetAsyncKeyState(VK_TAB) & 0x8000)
+	{
+		combatEnded = true;
+	}
+
+
 }
 
-void TurnSystem::End()
+bool TurnSystem::End()
 {
 	// Another clear for safety and reset the turn index
+	if (combatEnded)
+	{
+		player = nullptr;
+		enemy = nullptr;
+		currentTurnIndex = 0;
+		return combatEnded;
+	}
 	
-	
+	return combatEnded;
 }
+
+void TurnSystem::DebugUI()
+{
+	ImGui::Begin("Turn System Debug UI");
+	const char* turnText = playerTurn ? "Player" : "Enemy";
+	ImGui::Text("Turn: %s", turnText);
+	ImGui::Text("Remaining Action Count: %d", remainingActionCount);
+	ImGui::Text("Current Turn Index: %d", currentTurnIndex);
+	ImGui::End();
+}	

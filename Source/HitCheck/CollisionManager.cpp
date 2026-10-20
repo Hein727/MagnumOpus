@@ -11,24 +11,34 @@ void CollisionManager::CheckCursorWithModel()
 	XMVECTOR Origin = XMLoadFloat3(&origin);	
 	XMFLOAT3 dir = gameContext.input.mouseControl.GetMouseDir();
 	XMVECTOR Dir = XMLoadFloat3(&dir);	
-	float distance = 10.0f;
+
+	float closestDistance = FLT_MAX;	
+	ModelData* closestModel = nullptr;
 
 	if (datas == nullptr)
 		return;
 
 	for (auto& data : *datas)
 	{
-		if (XMVector3Equal(Origin, Dir)) break;
+		auto* box = data->GetAABB();
 
-		auto box = data->GetAABB()->GetCollider();
+		if(box == nullptr)
+			continue;
 
-		if (box)
+		float hitDistance = 0.0f;
+
+		if(box->GetCollider()->Intersects(Origin, Dir, hitDistance))
 		{
-			if(box->Intersects(Origin, Dir, distance))
+			if(hitDistance < closestDistance)
 			{
-				data->AABBvsCursor();
-				break;
+				closestDistance = hitDistance;
+				closestModel = data.get();
 			}
 		}
+	}
+
+	if (closestModel)
+	{
+		closestModel->AABBvsCursor();
 	}
 }

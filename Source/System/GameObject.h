@@ -42,7 +42,7 @@ protected:
 	// Serialization data
 	DirectX::XMFLOAT3 translation;
 	DirectX::XMFLOAT3 scale;
-	DirectX::XMFLOAT3 rotation;
+	DirectX::XMFLOAT4 rotation;
 	Tag tag = Tag::DEFAULT;	
 	bool hasCollider = false;
 	bool hasShadow = true;
@@ -76,7 +76,7 @@ public:
 	std::shared_ptr<GltfModel> GetModel() const { return model.lock(); }
 	DirectX::XMFLOAT4X4& GetWorld() { return world; }
 	DirectX::XMFLOAT3& GetTranslation() { return translation; }	
-	DirectX::XMFLOAT3& GetRotation() { return rotation; }
+	DirectX::XMFLOAT4& GetRotation() { return rotation; }
 	DirectX::XMFLOAT3& GetScale() { return scale; }
 	Tag& GetTag() { return tag; }	
 	ObjectStats& GetStats() { return stats; }

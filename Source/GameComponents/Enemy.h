@@ -19,6 +19,7 @@ private:
 
 	std::vector<ModelData*> enemyDatas;
 	GameContext& gameContext;
+	int buffer = 144;	
 
 public:
 

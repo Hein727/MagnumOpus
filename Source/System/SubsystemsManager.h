@@ -3,6 +3,7 @@
 #include "GameObject.h"
 #include "../GameComponents/Player.h"
 #include "../GameComponents/Enemy.h"
+#include "../GameComponents/TurnSystem.h"	
 #include <memory>
 
 class SubsystemsManager
@@ -21,9 +22,11 @@ public:
 	{
 		std::unique_ptr<Player> player;
 		std::unique_ptr<Enemy> enemy;
+		std::unique_ptr<TurnSystem> turnSystem;	
 
 		Player* GetPlayer() const { return player.get(); }
 		Enemy* GetEnemy() const { return enemy.get(); }
+		TurnSystem* GetTurnSystem() const { return turnSystem.get(); }
 	};
 	std::unique_ptr<Subsystems> subsystems = std::make_unique<Subsystems>();
 
@@ -44,4 +47,6 @@ public:
 private :
 	GameContext* gameContext = nullptr;
 	GameObject* gameObject = nullptr;
+
+	bool inBattle = false;	
 };

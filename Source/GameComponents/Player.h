@@ -19,6 +19,7 @@ private:
 
 	std::vector<ModelData*> playerDatas;
 	GameContext& gameContext;
+	bool newMemeberAdded = false;
 
 public:
 
