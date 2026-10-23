@@ -47,8 +47,16 @@ protected:
 	bool hasCollider = false;
 	bool hasShadow = true;
 
-	// Runtime data
+	// world space AABB data
+	struct AABBData
+	{
+		DirectX::XMFLOAT3 min{ FLT_EPSILON, FLT_EPSILON, FLT_EPSILON };
+		DirectX::XMFLOAT3 max{ -FLT_EPSILON, -FLT_EPSILON, -FLT_EPSILON };
+		bool edited = false;
+	};
+	AABBData aabbData;
 	std::unique_ptr<AABB> aabb;
+
 	DirectX::XMFLOAT4X4 world = {
 		1, 0, 0, 0,
 		0, 1, 0, 0,
@@ -71,14 +79,23 @@ public:
 	virtual ~ModelData() = default;
 
 	// Accessors
+
+	// Model related
 	bool IsSelected() const { return selected; }
 	AABB* GetAABB() const { return aabb.get(); }
 	std::shared_ptr<GltfModel> GetModel() const { return model.lock(); }
+
+	// Transform related
 	DirectX::XMFLOAT4X4& GetWorld() { return world; }
 	DirectX::XMFLOAT3& GetTranslation() { return translation; }	
 	DirectX::XMFLOAT4& GetRotation() { return rotation; }
 	DirectX::XMFLOAT3& GetScale() { return scale; }
+
+	// Hitbox and collision related
+	AABBData& GetAABBData() { return aabbData; }
+
 	Tag& GetTag() { return tag; }	
+
 	ObjectStats& GetStats() { return stats; }
 	void ClearStats() { stats = ObjectStats(); }
 

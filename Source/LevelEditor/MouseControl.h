@@ -33,6 +33,8 @@ private:
 
 public :
 	
+	bool GetRightButtonDown() { return (inputState & RIGHT_BUTTON); }	
+	bool GetLeftButtonDown() { return (inputState & LEFT_BUTTON); }	
 	bool GetLeftButtonPressed() { return (inputState & LEFT_BUTTON) && !(inputStatePrev & LEFT_BUTTON); }
 	bool GetLeftButtonReleased() { return !(inputState & LEFT_BUTTON) && (inputStatePrev & LEFT_BUTTON); }
 	bool GetRightButtonPressed() { return (inputState & RIGHT_BUTTON) && !(inputStatePrev & RIGHT_BUTTON); }

@@ -22,7 +22,11 @@ void Enemy::TakeTurn(int currentTurnIndex)
 	if (buffer <= 0)
 	{
 		SetTurnTaken(true);
+
+		buffer = 144; // Reset the buffer for the next turn
 	}
+	else
+		SetTurnTaken(false);
 
 	--buffer;
 }

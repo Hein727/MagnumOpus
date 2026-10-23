@@ -53,10 +53,16 @@ void GameObject::RestoreRuntimeData(GameContext& gameContext, AssetManager& asse
 			OutputDebugStringA(("Model with ID: " + ID + " not found in AssetManager.\n").c_str());
 		}
 
+		// Create a new AABB for the model data
 		data->aabb = std::make_unique<AABB>(gameContext);
 
-		auto min = model->minPos;
-		auto max = model->maxPos;
+		DirectX::XMFLOAT3 min, max;
+
+		auto aabbData = data->GetAABBData();
+
+		min = aabbData.edited ? aabbData.min : model->minPos;
+		max = aabbData.edited ? aabbData.max : model->maxPos;
+
 		data->aabb->SetMinMax(min, max);
 		data->model = model;
 
@@ -95,11 +101,10 @@ void GameObject::PlaceModel(const std::string ID, Grid& grid)
 	};
 	modelData.hasCollider = true;
 
-	auto it = assetManager->GetModel(*gameContext, ID, modelData.aabb);
+	auto model = assetManager->GetModel(*gameContext, ID, modelData.aabb);
 
-	if (it != nullptr)
+	if (model != nullptr)
 	{
-		auto model = assetManager->GetModel(*gameContext, ID, modelData.aabb);
 		modelData.model = model;
 		std::string newID = ID;
 		int count = 1;

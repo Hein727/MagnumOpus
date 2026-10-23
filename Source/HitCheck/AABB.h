@@ -29,6 +29,7 @@ public:
 	bool renderBoundingBox = false;
 
 private:
+	// Local space min and max points of the bounding box
 	struct Box
 	{
 		DirectX::XMFLOAT3 min{ FLT_EPSILON, FLT_EPSILON, FLT_EPSILON };

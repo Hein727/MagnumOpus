@@ -7,7 +7,7 @@
 #define TINYGLTF_NO_STB_IMAGE
 #define TINYGLTF_NO_STB_IMAGE_WRITE
 #include "../tinygltf-release/tiny_gltf.h"
-#include "../HitCheck/AABB.h"
+#include "../System/GameContext.h"	
 #include "../System/Serializer.h"
 #include <memory>
 

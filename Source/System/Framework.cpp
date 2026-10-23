@@ -51,18 +51,20 @@ void framework::update(float delta_time)
 	// update scene
 	sceneManager.Update(delta_time);
 
+	// update camera controls
 	gameContext.input.cameraControls.Update(hwnd, delta_time, context);
 
-#if _DEBUG
-
+	// update input
 	gameContext.input.mouseControl.Update(delta_time);
 
-	if (gameContext.input.mouseControl.GetLeftButtonPressed())
+	gameContext.input.keyboardControl.Update(delta_time);
+
+	if (gameContext.input.mouseControl.GetLeftButtonDown())
 	{
 		gameContext.input.mouseControl.UpdateMouseRay(gameContext.graphics);
 	}
-#endif
 
+	// update frustum culling
 	gameContext.frustumCulling.Update(delta_time);
 }
 

@@ -210,6 +210,9 @@
     <ClCompile Include="Source\Scenes\SceneFunctionsManager.cpp">
       <Filter>Source\Scenes</Filter>
     </ClCompile>
+    <ClCompile Include="Source\System\KeyboardControl.cpp">
+      <Filter>Source\System</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\System\Framework.h">
@@ -421,6 +424,12 @@
     </ClInclude>
     <ClInclude Include="Source\Scenes\SceneFunctionsManager.h">
       <Filter>Source\Scenes</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\System\KeyboardControl.h">
+      <Filter>Source\System</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\LevelEditor\HitboxEditor.h">
+      <Filter>Source\LevelEditor</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

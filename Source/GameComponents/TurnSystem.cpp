@@ -60,6 +60,13 @@ void TurnSystem::Update(float elapsedTime)
 		combatEnded = true;
 	}
 
+	if (remainingActionCount <= 0)
+	{
+		playerTurn = !playerTurn;
+
+		remainingActionCount = DEFAULT_ACTION_COUNT;
+	}
+
 
 }
 
@@ -71,9 +78,10 @@ bool TurnSystem::End()
 		player = nullptr;
 		enemy = nullptr;
 		currentTurnIndex = 0;
-		return combatEnded;
+		remainingActionCount = DEFAULT_ACTION_COUNT;	
 	}
 	
+	// return the combat state to tell the game to go back to exploration mode
 	return combatEnded;
 }
 

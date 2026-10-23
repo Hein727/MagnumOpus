@@ -17,8 +17,10 @@ void Player::DebugUI()
 
 void Player::TakeTurn(int currentTurnIndex)
 {
-	if (::GetAsyncKeyState('N') & 0x000008)
+	if(gameContext.input.keyboardControl.IsKeyPressed('N'))
 	{
 		SetTurnTaken(true);
 	}
+	else
+		SetTurnTaken(false);
 }

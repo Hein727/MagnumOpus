@@ -22,7 +22,7 @@ void SubsystemsManager::Update(float elapsedTime)
 	}
 
 	// Start the battle when the select button is pressed and the player is not in battle	
-	if ((::GetAsyncKeyState(VK_SELECT) & 0x8000) && !inBattle)
+	if (gameContext->input.keyboardControl.IsKeyPressed(VK_RETURN) && !inBattle)
 	{
 		inBattle = true;
 		subsystems->turnSystem->Start(*subsystems->player, *subsystems->enemy);

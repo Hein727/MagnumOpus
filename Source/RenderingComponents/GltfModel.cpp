@@ -292,7 +292,7 @@ void GltfModel::FetchMesh(const tinygltf::Model& gltfModel)
 			}
 
 
-			//	AABB implementation 
+			//	bounding box min max 
 			auto& positionVertexBufferView = primitive.vertexBufferViews.at("POSITION");
 
 			const auto& positionAccessor = gltfModel.accessors.at(gltfPrimitive.attributes.at("POSITION"));
@@ -315,7 +315,6 @@ void GltfModel::FetchMesh(const tinygltf::Model& gltfModel)
 				maxPos.y = std::max(maxPos.y, y);
 				maxPos.z = std::max(maxPos.z, z);
 			}
-
 		}
 	}
 }

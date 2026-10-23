@@ -200,6 +200,7 @@
     <ClCompile Include="Source\System\Framework.cpp" />
     <ClCompile Include="Source\System\FrustumCulling.cpp" />
     <ClCompile Include="Source\System\GameObject.cpp" />
+    <ClCompile Include="Source\System\KeyboardControl.cpp" />
     <ClCompile Include="Source\System\Main.cpp" />
     <ClCompile Include="Source\System\SceneManager.cpp" />
     <ClCompile Include="Source\System\SubsystemsManager.cpp" />
@@ -232,6 +233,7 @@
     <ClInclude Include="Source\HitCheck\CollisionManager.h" />
     <ClInclude Include="Source\LevelEditor\CameraControl.h" />
     <ClInclude Include="Source\LevelEditor\Grid.h" />
+    <ClInclude Include="Source\LevelEditor\HitboxEditor.h" />
     <ClInclude Include="Source\LevelEditor\LevelEditorBridge.h" />
     <ClInclude Include="Source\LevelEditor\MouseControl.h" />
     <ClInclude Include="Source\OnCollisionFuncs.h" />
@@ -267,6 +269,7 @@
     <ClInclude Include="Source\System\GameContext.h" />
     <ClInclude Include="Source\System\GameObject.h" />
     <ClInclude Include="Source\System\Input.h" />
+    <ClInclude Include="Source\System\KeyboardControl.h" />
     <ClInclude Include="Source\System\Misc.h" />
     <ClInclude Include="Source\System\Randomizer.h" />
     <ClInclude Include="Source\System\Scene.h" />

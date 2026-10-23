@@ -2,6 +2,7 @@
 #include "../RenderingComponents/GltfModel.h"
 #include "GameContext.h"
 #include "../HitCheck/AABB.h"
+#include <DirectXMath.h>
 #include <string>
 #include <unordered_map>
 #include <list>

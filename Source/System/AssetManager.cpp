@@ -20,6 +20,7 @@ void AssetManager::loadModel(GameContext& gameContext, const std::string& filePa
 	}
 }
 
+// used in placing models ( does not update the aabb if the model was edited )
 std::shared_ptr<GltfModel> AssetManager::GetModel(GameContext& gameContext, const std::string& ID, std::unique_ptr<AABB>& aabb) const
 {
 	auto it = models.find(ID);
@@ -31,7 +32,7 @@ std::shared_ptr<GltfModel> AssetManager::GetModel(GameContext& gameContext, cons
 
 	if (aabb != nullptr)
 	{
-		aabb->SetMinMax(it->second->minPos, it->second->maxPos);	
+		aabb->SetMinMax(it->second->minPos, it->second->maxPos);
 	}
 	
 	return it != models.end() ? it->second : nullptr;
