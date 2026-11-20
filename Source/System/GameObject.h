@@ -1,13 +1,15 @@
 #pragma once
-#include "../RenderingComponents/GltfModel.h"
-#include "SceneManager.h"
-#include "AssetManager.h"
-#include "../LevelEditor/Grid.h"
 #include <DirectXMath.h>
 #include <vector>
 #include <memory>
 #include <unordered_map>
+
 #include "Serializer.h"
+#include "SceneManager.h"
+#include "AssetManager.h"
+#include "../LevelEditor/Grid.h"
+#include "../HitCheck/ColliderData.h"
+#include "../RenderingComponents/GltfModel.h"
 
 #define IMMORTAL -1
 #define NO_ATTACK -1
@@ -47,15 +49,9 @@ protected:
 	bool hasCollider = false;
 	bool hasShadow = true;
 
-	// world space AABB data
-	struct AABBData
-	{
-		DirectX::XMFLOAT3 min{ FLT_EPSILON, FLT_EPSILON, FLT_EPSILON };
-		DirectX::XMFLOAT3 max{ -FLT_EPSILON, -FLT_EPSILON, -FLT_EPSILON };
-		bool edited = false;
-	};
-	AABBData aabbData;
-	std::unique_ptr<AABB> aabb;
+	// This will hold the collider data for each model
+	// This will avoid the need to search up the hierarchy for the collider data
+	std::vector<std::unique_ptr<ColliderData>> colliderDatas;
 
 	DirectX::XMFLOAT4X4 world = {
 		1, 0, 0, 0,
@@ -82,7 +78,7 @@ public:
 
 	// Model related
 	bool IsSelected() const { return selected; }
-	AABB* GetAABB() const { return aabb.get(); }
+	//AABB* GetAABB() const { return aabb.get(); }
 	std::shared_ptr<GltfModel> GetModel() const { return model.lock(); }
 
 	// Transform related
@@ -91,13 +87,14 @@ public:
 	DirectX::XMFLOAT4& GetRotation() { return rotation; }
 	DirectX::XMFLOAT3& GetScale() { return scale; }
 
-	// Hitbox and collision related
-	AABBData& GetAABBData() { return aabbData; }
+	void AddColliderData();
 
 	Tag& GetTag() { return tag; }	
 
 	ObjectStats& GetStats() { return stats; }
 	void ClearStats() { stats = ObjectStats(); }
+
+	ColliderData& GetDefaultColliderData() { return *colliderDatas[0]; }	
 
 	virtual void AABBvsCursor() 
 	{
@@ -109,7 +106,7 @@ public:
 		selected = false;
 	}
 
-	template<class T> 	
+	template<class T>
 	void serialize(T& archive)
 	{
 		archive(translation, scale, rotation, hasCollider, tag, hasShadow);
@@ -171,6 +168,8 @@ protected:
 	ModelData* selected = nullptr;
 
 	int selectedDataIndex = -1;
+
+	std::unique_ptr<ColliderRenderer> colliderRenderer;
 
 public:
 

@@ -6,16 +6,7 @@
 class CollisionManager
 {
 public:
-	CollisionManager(GameContext& gameContext, std::vector<std::unique_ptr<ModelData>>& datas) : gameContext(gameContext), datas(&datas)
-	{
-		/*for(int i = 0; i < (int)Layer::LAYER_COUNT; ++i)
-		{
-			for(int j = 0; j < (int)Layer::LAYER_COUNT; ++j)
-			{
-				collisionMatrix[i][j] = false;
-			}
-		}	*/
-	};
+	CollisionManager(GameContext& gameContext, std::vector<std::unique_ptr<ModelData>>& datas);
 
 	~CollisionManager() = default;
 
@@ -38,4 +29,6 @@ private :
 	GameContext& gameContext;
 
 	std::vector<std::unique_ptr<ModelData>>* datas = nullptr;
+
+
 };
