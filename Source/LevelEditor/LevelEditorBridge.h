@@ -1,9 +1,10 @@
 #pragma once
 #include "MouseControl.h"
+#include "../HitCheck/ColliderData.h"
+#include "../HitCheck/CollisionManager.h"
 #include "../System/GameContext.h"
 #include "../System/AssetManager.h"
 #include "../System/GameObject.h"
-#include "../HitCheck/CollisionManager.h"
 #include "../System/AudioSource.h"
 #include "Grid.h"
 #include <memory>	
@@ -14,7 +15,7 @@
 class LevelEditorBridge
 {
 public:
-	LevelEditorBridge(GameContext& gameContext, AssetManager& assetManager, GameObject& gameObject, CollisionManager& collisionManager) : gameContext(gameContext), assetManager(assetManager), currentGameObject(&gameObject), collisionManager(collisionManager)
+	LevelEditorBridge(GameContext& gameContext, AssetManager& assetManager, GameObject& gameObject, CollisionManager & collisionManager) : gameContext(gameContext), assetManager(assetManager), currentGameObject(&gameObject), collisionManager(collisionManager)
 	{
 		grid = std::make_unique<Grid>(gameContext);
 	};

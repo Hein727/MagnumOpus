@@ -1,6 +1,9 @@
 #include "Framework.h"
 #include "../Scenes/BattleScene.h"
 #include "../Imgui/src/ImGuizmo.h"
+#include "FrustumCulling.h"
+
+#include "../HitCheck/ColliderData.h"
 
 framework::framework(HWND hwnd) : hwnd(hwnd)
 {
@@ -30,6 +33,8 @@ bool framework::initialized()
 
 	// scene manager initialize(the first scene to load)
 	sceneManager.ChangeScene(std::make_unique<BattleScene>(gameContext, sceneManager, assetManager));
+
+	FrustumCulling::GetInstance().SetCamera(&gameContext.input.cameraControls);
 
 	return true;
 }
@@ -65,7 +70,7 @@ void framework::update(float delta_time)
 	}
 
 	// update frustum culling
-	gameContext.frustumCulling.Update(delta_time);
+	FrustumCulling::GetInstance().Update(delta_time);
 }
 
 void framework::render(float delta_time)

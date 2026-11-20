@@ -166,6 +166,7 @@
     <ClCompile Include="Source\GameComponents\Player.cpp" />
     <ClCompile Include="Source\GameComponents\TurnSystem.cpp" />
     <ClCompile Include="Source\HitCheck\AABB.cpp" />
+    <ClCompile Include="Source\HitCheck\ColliderData.cpp" />
     <ClCompile Include="Source\HitCheck\CollisionManager.cpp" />
     <ClCompile Include="Source\LevelEditor\CameraControl.cpp" />
     <ClCompile Include="Source\LevelEditor\Grid.cpp" />
@@ -230,6 +231,7 @@
     <ClInclude Include="Source\GameComponents\Player.h" />
     <ClInclude Include="Source\GameComponents\TurnSystem.h" />
     <ClInclude Include="Source\HitCheck\AABB.h" />
+    <ClInclude Include="Source\HitCheck\ColliderData.h" />
     <ClInclude Include="Source\HitCheck\CollisionManager.h" />
     <ClInclude Include="Source\LevelEditor\CameraControl.h" />
     <ClInclude Include="Source\LevelEditor\Grid.h" />
@@ -306,6 +308,18 @@
     <FxCompile Include="Source\Shader\Blur_ps.hlsl">
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
+    </FxCompile>
+    <FxCompile Include="Source\Shader\ColliderShaderPS.hlsl">
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
+    </FxCompile>
+    <FxCompile Include="Source\Shader\ColliderShaderVS.hlsl">
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Vertex</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Vertex</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Vertex</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Vertex</ShaderType>
     </FxCompile>
     <FxCompile Include="Source\Shader\Fullscreen_Quad_ps.hlsl">
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>

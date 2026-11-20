@@ -4,16 +4,37 @@
 #include "imgui_internal.h"
 #include "../Imgui/src/ImGuizmo.h"
 #include "Scene.h"
+#include "FrustumCulling.h"
 #include <filesystem>
 #include <fstream>
 #include <sstream>
 #include <algorithm>
 #include <cctype>
 
+
+void ModelData::AddColliderData()
+{
+	std::unique_ptr<ColliderData> colliderData = std::make_unique<ColliderData>();
+	
+	colliderData->colliderType = ColliderType::BOX;
+	colliderData->index = static_cast<int>(colliderDatas.size());
+	colliderData->worldMatrix = world;
+	colliderData->min = model.lock()->minPos;
+	colliderData->max = model.lock()->maxPos;
+
+	colliderData->CalculateRenderValues();
+
+	colliderDatas.push_back(std::move(colliderData));
+}
+
+////////////////////////////////////////////////////////////////////////////
+
 void GameObject::Init(GameContext& gameContext, AssetManager& assetManager)
 {
 	this->gameContext = &gameContext;
 	this->assetManager = &assetManager;
+
+	colliderRenderer = std::make_unique<ColliderRenderer>(gameContext);
 }
 
 void GameObject::RestoreRuntimeData(GameContext& gameContext, AssetManager& assetManager)
@@ -53,18 +74,8 @@ void GameObject::RestoreRuntimeData(GameContext& gameContext, AssetManager& asse
 			OutputDebugStringA(("Model with ID: " + ID + " not found in AssetManager.\n").c_str());
 		}
 
-		// Create a new AABB for the model data
-		data->aabb = std::make_unique<AABB>(gameContext);
-
-		DirectX::XMFLOAT3 min, max;
-
-		auto aabbData = data->GetAABBData();
-
-		min = aabbData.edited ? aabbData.min : model->minPos;
-		max = aabbData.edited ? aabbData.max : model->maxPos;
-
-		data->aabb->SetMinMax(min, max);
 		data->model = model;
+		data->AddColliderData();
 
 		SubsystemsManager::GetInstance().InvokerSystem(*data);	
 	}
@@ -87,7 +98,6 @@ void GameObject::PlaceModel(const std::string ID, Grid& grid)
 {
 	ModelData modelData;
 	DirectX::XMMATRIX M = DirectX::XMMatrixIdentity();
-	modelData.aabb = std::make_unique<AABB>(*gameContext);	
 	location = grid.GetCurrentCellLocation();
 	DirectX::XMFLOAT3 translation = location;
 	modelData.translation = translation;
@@ -101,11 +111,11 @@ void GameObject::PlaceModel(const std::string ID, Grid& grid)
 	};
 	modelData.hasCollider = true;
 
-	auto model = assetManager->GetModel(*gameContext, ID, modelData.aabb);
-
+	auto model = assetManager->GetModel(ID);
 	if (model != nullptr)
 	{
 		modelData.model = model;
+		modelData.AddColliderData();
 		std::string newID = ID;
 		int count = 1;
 		while (dataInfos.contains(newID))
@@ -130,7 +140,7 @@ void GameObject::PlaceModel(const std::string ID, const DirectX::XMFLOAT3& posit
 {
 	ModelData modelData;
 	DirectX::XMMATRIX M = DirectX::XMMatrixIdentity();
-	modelData.aabb = std::make_unique<AABB>(*gameContext);
+	/*modelData.colliderData->colliderType = ColliderType::BOX;*/
 	DirectX::XMFLOAT3 translation = position;
 	modelData.translation = translation;
 	modelData.scale = { 1, 1, 1 };
@@ -143,11 +153,11 @@ void GameObject::PlaceModel(const std::string ID, const DirectX::XMFLOAT3& posit
 	};
 	modelData.hasCollider = true;
 
-	auto it = assetManager->GetModel(*gameContext, ID, modelData.aabb);
-	if (it != nullptr)
+	auto model = assetManager->GetModel(ID);
+	if (model != nullptr)
 	{
-		auto model = assetManager->GetModel(*gameContext, ID, modelData.aabb);
 		modelData.model = model;
+		/*ColliderSetting(modelData);*/
 		std::string newID = ID;
 		int count = 1;
 		while (dataInfos.contains(newID))
@@ -179,7 +189,9 @@ void GameObject::Update(float deltaTime)
 		DirectX::XMMATRIX W = S * R * T;
 		DirectX::XMStoreFloat4x4(&data->world, W);
 		
-		if(data->aabb != nullptr) data->aabb->Update(data->translation, data->scale);
+		// Update the collider ? 
+
+		data->colliderDatas[DEFAULT_UNIVERSAL_COLLIDER_INDEX]->worldMatrix = data->world;
 	}
 }
 
@@ -204,11 +216,12 @@ void GameObject::Render(float deltaTime)
 
 		if (modelPtr)
 		{
-			if(gameContext->frustumCulling.IsInsideFrustum(data->aabb->GetCollider()))
+			if(FrustumCulling::GetInstance().IsInsideFrustum(data->colliderDatas[DEFAULT_UNIVERSAL_COLLIDER_INDEX].get()))
 			{
 				modelPtr->Render(data->world);
-
-				if(data->aabb->renderBoundingBox)data->aabb->Render(deltaTime);
+				colliderRenderer->Begin();
+				colliderRenderer->Draw(data->colliderDatas);
+				colliderRenderer->End();
 			}
 		}
 	}
@@ -257,7 +270,7 @@ void GameObject::DebugUI()
 	{
 		if (selected != nullptr)
 		{
-			if(selected->aabb)	selected->AABBvsCursorRelease();
+			if(selected->colliderDatas[0]->colliderType != ColliderType::NONE) selected->AABBvsCursorRelease();
 			selected = nullptr;
 			selectedDataIndex = -1;
 		}
@@ -280,7 +293,7 @@ void GameObject::DebugUI()
 
 					if (auto model = data->model.lock())
 					{
-						ImGui::Checkbox("Render AABB", &data->aabb->renderBoundingBox);
+						//ImGui::Checkbox("Render AABB", &data->aabb->renderBoundingBox);
 						ImGui::Checkbox("Has Shadow", &data->hasShadow);
 					}
 					if (ImGui::Button("Delete Model"))
@@ -360,6 +373,15 @@ void GameObject::DebugUI()
 			ImGui::DragFloat3("Translation", &selected->translation.x, 0.1f);
 			ImGui::DragFloat3("Rotation", &selected->rotation.x, 0.1f);
 			ImGui::DragFloat3("Scale", &selected->scale.x, 0.1f);
+
+			const char* tagNames[] = { "NONE", "BOX", "SPHERE", "CAPSULE" , "ORIENTED_BOX" };	
+
+			int* colliderType = reinterpret_cast<int*>(&selected->colliderDatas[0]->colliderType);
+
+			if (ImGui::Combo("Collider Tag", colliderType, tagNames, _ARRAYSIZE(tagNames)))
+			{
+				selected->colliderDatas[0]->colliderType = static_cast<ColliderType>(*colliderType);
+			}
 		}
 	}
 	ImGui::End();
