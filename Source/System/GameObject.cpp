@@ -75,7 +75,6 @@ void GameObject::RestoreRuntimeData(GameContext& gameContext, AssetManager& asse
 		}
 
 		data->model = model;
-		data->AddColliderData();
 
 		SubsystemsManager::GetInstance().InvokerSystem(*data);	
 	}
@@ -374,13 +373,58 @@ void GameObject::DebugUI()
 			ImGui::DragFloat3("Rotation", &selected->rotation.x, 0.1f);
 			ImGui::DragFloat3("Scale", &selected->scale.x, 0.1f);
 
-			const char* tagNames[] = { "NONE", "BOX", "SPHERE", "CAPSULE" , "ORIENTED_BOX" };	
+			auto& cols = selected->colliderDatas;   // vector<unique_ptr<ColliderData>>
 
-			int* colliderType = reinterpret_cast<int*>(&selected->colliderDatas[0]->colliderType);
-
-			if (ImGui::Combo("Collider Tag", colliderType, tagNames, _ARRAYSIZE(tagNames)))
+			for (int i = 0; i < (int)cols.size(); ++i)
 			{
-				selected->colliderDatas[0]->colliderType = static_cast<ColliderType>(*colliderType);
+				ImGui::PushID(i);
+				ColliderData& c = *cols[i];
+				bool changed = false;
+
+				static const char* names[] = { "None", "Box", "Sphere", "Capsule", "Oriented Box" };
+				int t = c.colliderType;
+				if (ImGui::Combo("Type", &t, names, 5)) { c.colliderType = t; changed = true; }
+				using namespace DirectX;
+
+				if (c.colliderType == BOX || c.colliderType == ORIENTED_BOX)
+				{
+					
+					// show min/max as Center + Size, like Unity
+					XMFLOAT3 center{ (c.min.x + c.max.x) * 0.5f, (c.min.y + c.max.y) * 0.5f, (c.min.z + c.max.z) * 0.5f };
+					XMFLOAT3 size{ c.max.x - c.min.x, c.max.y - c.min.y, c.max.z - c.min.z };
+
+					bool e = false;
+					e |= ImGui::DragFloat3("Center", &center.x, 0.05f);
+					e |= ImGui::DragFloat3("Size", &size.x, 0.05f, 0.001f, 1000.0f);
+					if (e)
+					{
+						c.min = { center.x - size.x * 0.5f, center.y - size.y * 0.5f, center.z - size.z * 0.5f };
+						c.max = { center.x + size.x * 0.5f, center.y + size.y * 0.5f, center.z + size.z * 0.5f };
+						changed = true;
+					}
+				}
+				else if (c.colliderType == SPHERE)
+				{
+					// center stored as the middle of min/max
+					XMFLOAT3 center{ (c.min.x + c.max.x) * 0.5f, (c.min.y + c.max.y) * 0.5f, (c.min.z + c.max.z) * 0.5f };
+					if (ImGui::DragFloat3("Center", &center.x, 0.05f))
+					{
+						c.min = c.max = center;   // only the center matters for a sphere
+						changed = true;
+					}
+					changed |= ImGui::DragFloat("Radius", &c.radius, 0.05f, 0.001f, 1000.0f);
+				}
+				else if (c.colliderType == CAPSULE)
+				{
+					// same center handling as the sphere
+					changed |= ImGui::DragFloat("Radius", &c.radius, 0.05f, 0.001f, 1000.0f);
+					changed |= ImGui::DragFloat("Height", &c.height, 0.05f, c.radius * 2.0f, 1000.0f);
+				}
+
+				if (changed) c.edited = true;
+
+				if (ImGui::Button("Remove")) { cols.erase(cols.begin() + i); ImGui::PopID(); break; }
+				ImGui::PopID();
 			}
 		}
 	}
