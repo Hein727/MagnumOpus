@@ -1,6 +1,16 @@
 #include "CollisionManager.h"
 #include "ColliderData.h"
 #include <DirectXCollision.h>
+#include <functional>
+#include "CapsuleCollision.h"
+
+struct Colliders
+{
+	DirectX::BoundingBox aabb;
+	DirectX::BoundingOrientedBox obb;
+	DirectX::BoundingSphere sphere;
+	// no need to declare anything for capsule, as it is handled separately
+};
 
 CollisionManager::CollisionManager(GameContext& gameContext, std::vector<std::unique_ptr<ModelData>>& datas) :
 	gameContext(gameContext), datas(&datas)
@@ -101,3 +111,85 @@ void CollisionManager::CheckCursorWithModel()
 		closestModel->AABBvsCursor();
 	}
 }
+
+inline bool AND(ModelData& a, ModelData& b)
+{
+	return (a.GetLayer() & b.GetMask()) != 0 && (b.GetLayer() & a.GetMask()) != 0;
+}
+
+inline bool OR(ModelData& a, ModelData& b)
+{
+	return (a.GetLayer() & b.GetMask()) != 0 || (b.GetLayer() & a.GetMask()) != 0;
+}
+
+inline bool CheckCollisionBetweenModels(ModelData* dataA, ModelData* dataB, std::function<bool(ModelData& a, ModelData& b)> f)
+{
+	if (!dataA || !dataB) return false;
+	if (!f(*dataA, *dataB)) return false;
+	auto& colliderA = dataA->GetDefaultColliderData(), colliderB = dataB->GetDefaultColliderData();
+	
+	switch (colliderA.colliderType)
+	{
+		case ColliderType::BOX:
+		{
+
+		}
+	}
+
+}
+
+void CollisionManager::ExplorationCollisionCheck()
+{
+	if (!datas) return;
+
+	if (!playerData)
+	{
+		for (auto& data : *datas)
+		{
+			if (data->GetTag() == Tag::PLAYER)
+			{
+				playerData = data.get();
+				break;
+			}
+		}
+	}
+
+	if (!playerData) return;
+
+	inRangeDatas.clear();
+
+	const DirectX::XMVECTOR playerPos = DirectX::XMLoadFloat3(&playerData->GetTranslation());
+	const float rangeSquared = explorationCheckRange * explorationCheckRange;
+
+	for (auto& data : *datas)
+	{
+		if(data.get() == playerData) continue;
+		const DirectX::XMVECTOR dataPos = DirectX::XMLoadFloat3(&data->GetTranslation());
+		const DirectX::XMVECTOR diff = DirectX::XMVectorSubtract(dataPos, playerPos);
+		const float distanceSquared = DirectX::XMVectorGetX(DirectX::XMVector3LengthSq(diff));
+		if (distanceSquared <= rangeSquared)
+		{
+			inRangeDatas.push_back(data.get());
+		}
+	}
+
+	for(size_t i = 0; i < inRangeDatas.size(); ++i)
+	{
+		ModelData* dataA = inRangeDatas[i];
+		for(size_t j = 0; j < inRangeDatas.size(); ++j)
+		{
+			if (i == j) continue;
+			ModelData* dataB = inRangeDatas[j];	
+			
+			switch (dataA->GetLayer())
+			{
+				case LAYER_DEFAULT:
+				{
+					
+				}
+			}
+		}
+	}
+	
+}
+

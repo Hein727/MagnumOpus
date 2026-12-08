@@ -216,6 +216,9 @@
     <ClCompile Include="Source\HitCheck\CollisionManager.cpp">
       <Filter>Source\HitCheck</Filter>
     </ClCompile>
+    <ClCompile Include="Source\HitCheck\CapsuleCollision.cpp">
+      <Filter>Source\HitCheck</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\System\Framework.h">
@@ -435,6 +438,9 @@
       <Filter>Source\HitCheck</Filter>
     </ClInclude>
     <ClInclude Include="Source\HitCheck\CollisionManager.h">
+      <Filter>Source\HitCheck</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\HitCheck\CapsuleCollision.h">
       <Filter>Source\HitCheck</Filter>
     </ClInclude>
   </ItemGroup>

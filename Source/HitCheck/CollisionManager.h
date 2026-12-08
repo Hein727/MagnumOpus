@@ -10,11 +10,6 @@ public:
 
 	~CollisionManager() = default;
 
-	/*void AddNewCollisionPair(Layer object1, Layer object2)
-	{
-		collisionMatrix[(int)object1][(int)object2] = true;	
-	}*/
-
 	void CheckCursorWithModel();
 
 	void UpdateDatas(std::vector<std::unique_ptr<ModelData>>& datas)
@@ -22,13 +17,17 @@ public:
 		this->datas = &datas;
 	}
 
-private :
+	void ExplorationCollisionCheck();	
 
-	//bool collisionMatrix[(int)Layer::LAYER_COUNT][(int)Layer::LAYER_COUNT];
+private :
 
 	GameContext& gameContext;
 
 	std::vector<std::unique_ptr<ModelData>>* datas = nullptr;
 
+	ModelData* playerData = nullptr;
 
+	std::vector<ModelData*> inRangeDatas;
+
+	float explorationCheckRange = 50.0f;
 };

@@ -28,6 +28,16 @@ enum Tag
 	TAG_COUNT	
 };
 
+enum Layers : uint32_t
+{
+	LAYER_DEFAULT = 1 << 0,
+	LAYER_PLAYER = 1 << 1,
+	LAYER_ENEMY = 1 << 2,
+	LAYER_ENIVRONMENT = 1 << 3,
+	LAYER_SPAWNER = 1 << 4,
+	LAYER_TRIGGER = 1 << 5,
+};
+
 struct ObjectStats
 {
 	bool isAlive = false;
@@ -63,6 +73,9 @@ protected:
 	bool selected = false;
 	ObjectStats stats;
 
+	uint32_t layer = LAYER_DEFAULT;
+	uint32_t mask = 0xFFFFFFFF;
+
 	friend class GameObject;
 
 public:
@@ -94,7 +107,11 @@ public:
 	ObjectStats& GetStats() { return stats; }
 	void ClearStats() { stats = ObjectStats(); }
 
-	ColliderData& GetDefaultColliderData() { return *colliderDatas[0]; }	
+	ColliderData& GetDefaultColliderData() { return *colliderDatas[0]; }
+
+	uint32_t GetLayer() { return layer; }
+
+	uint32_t GetMask() { return mask; }
 
 	virtual void AABBvsCursor() 
 	{
@@ -109,7 +126,7 @@ public:
 	template<class T>
 	void serialize(T& archive)
 	{
-		archive(translation, scale, rotation, hasCollider, tag, hasShadow);
+		archive(translation, scale, rotation, hasCollider, tag, hasShadow, *colliderDatas);
 	}
 };
 

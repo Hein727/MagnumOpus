@@ -166,6 +166,7 @@
     <ClCompile Include="Source\GameComponents\Player.cpp" />
     <ClCompile Include="Source\GameComponents\TurnSystem.cpp" />
     <ClCompile Include="Source\HitCheck\AABB.cpp" />
+    <ClCompile Include="Source\HitCheck\CapsuleCollision.cpp" />
     <ClCompile Include="Source\HitCheck\ColliderData.cpp" />
     <ClCompile Include="Source\HitCheck\CollisionManager.cpp" />
     <ClCompile Include="Source\LevelEditor\CameraControl.cpp" />
@@ -231,6 +232,7 @@
     <ClInclude Include="Source\GameComponents\Player.h" />
     <ClInclude Include="Source\GameComponents\TurnSystem.h" />
     <ClInclude Include="Source\HitCheck\AABB.h" />
+    <ClInclude Include="Source\HitCheck\CapsuleCollision.h" />
     <ClInclude Include="Source\HitCheck\ColliderData.h" />
     <ClInclude Include="Source\HitCheck\CollisionManager.h" />
     <ClInclude Include="Source\LevelEditor\CameraControl.h" />
