@@ -61,6 +61,7 @@ protected:
 
 	// This will hold the collider data for each model
 	// This will avoid the need to search up the hierarchy for the collider data
+	std::unique_ptr<ColliderData> defaultColliderData;
 	std::vector<std::unique_ptr<ColliderData>> colliderDatas;
 
 	DirectX::XMFLOAT4X4 world = {
@@ -102,12 +103,16 @@ public:
 
 	void AddColliderData();
 
+	void AddColliderData(ColliderType type);
+
 	Tag& GetTag() { return tag; }	
 
 	ObjectStats& GetStats() { return stats; }
 	void ClearStats() { stats = ObjectStats(); }
 
-	ColliderData& GetDefaultColliderData() { return *colliderDatas[0]; }
+	ColliderData& GetDefaultColliderData() { return *defaultColliderData; }
+
+	std::vector<std::unique_ptr<ColliderData>>& GetColliderDatas() { return colliderDatas; }	
 
 	uint32_t GetLayer() { return layer; }
 
@@ -126,7 +131,7 @@ public:
 	template<class T>
 	void serialize(T& archive)
 	{
-		archive(translation, scale, rotation, hasCollider, tag, hasShadow);
+		archive(translation, scale, rotation, hasCollider, tag, hasShadow, defaultColliderData, colliderDatas);
 	}
 };
 

@@ -12,19 +12,30 @@
 #include <cctype>
 
 
-void ModelData::AddColliderData()
+void ModelData::AddColliderData(ColliderType type)
 {
 	std::unique_ptr<ColliderData> colliderData = std::make_unique<ColliderData>();
 	
 	colliderData->colliderType = ColliderType::BOX;
-	colliderData->index = static_cast<int>(colliderDatas.size());
 	colliderData->worldMatrix = world;
 	colliderData->min = model.lock()->minPos;
 	colliderData->max = model.lock()->maxPos;
-
 	colliderData->CalculateRenderValues();
 
 	colliderDatas.push_back(std::move(colliderData));
+}
+
+void ModelData::AddColliderData()
+{
+	std::unique_ptr<ColliderData> colliderData = std::make_unique<ColliderData>();
+
+	colliderData->colliderType = ColliderType::BOX;
+	colliderData->worldMatrix = world;
+	colliderData->min = model.lock()->minPos;
+	colliderData->max = model.lock()->maxPos;
+	colliderData->CalculateRenderValues(); // also calculates center and extents call it just in case 
+
+	defaultColliderData = std::move(colliderData);	
 }
 
 ////////////////////////////////////////////////////////////////////////////
@@ -190,7 +201,15 @@ void GameObject::Update(float deltaTime)
 		
 		// Update the collider ? 
 
-		data->colliderDatas[DEFAULT_UNIVERSAL_COLLIDER_INDEX]->worldMatrix = data->world;
+		data->defaultColliderData->worldMatrix = data->world;
+
+		if (data->colliderDatas.size() > 0)
+		{
+			for (auto& colliderData : data->colliderDatas)
+			{
+				colliderData->worldMatrix = data->world;
+			}	
+		}
 	}
 }
 
@@ -215,7 +234,7 @@ void GameObject::Render(float deltaTime)
 
 		if (modelPtr)
 		{
-			if(FrustumCulling::GetInstance().IsInsideFrustum(data->colliderDatas[DEFAULT_UNIVERSAL_COLLIDER_INDEX].get()))
+			if(FrustumCulling::GetInstance().IsInsideFrustum(data->defaultColliderData.get()))
 			{
 				modelPtr->Render(data->world);
 				colliderRenderer->Begin();
@@ -269,7 +288,7 @@ void GameObject::DebugUI()
 	{
 		if (selected != nullptr)
 		{
-			if(selected->colliderDatas[0]->colliderType != ColliderType::NONE) selected->AABBvsCursorRelease();
+			selected->AABBvsCursorRelease();
 			selected = nullptr;
 			selectedDataIndex = -1;
 		}
@@ -363,67 +382,131 @@ void GameObject::DebugUI()
 					DirectX::XMStoreFloat3(&selected->translation, t);
 				}
 			}
-			if (ImGui::Button("Delete Model"))
-			{
-				DeleteDataByID(container[selectedDataIndex].c_str());
-			}
 
 			ImGui::Text("Selected Model ID: %s", selectedID.c_str());
 			ImGui::DragFloat3("Translation", &selected->translation.x, 0.1f);
 			ImGui::DragFloat3("Rotation", &selected->rotation.x, 0.1f);
 			ImGui::DragFloat3("Scale", &selected->scale.x, 0.1f);
 
-			auto& cols = selected->colliderDatas;   // vector<unique_ptr<ColliderData>>
+			static const char* names[] =
+			{
+				"None", "Box", "Sphere", "Capsule", "Oriented Box"
+			};
 
-			for (int i = 0; i < (int)cols.size(); ++i)
+			static int i = 0;
+
+			ImGui::Combo("Collider Type", &i, names, IM_ARRAYSIZE(names));
+
+			if (ImGui::Button("+ Add Collider"))
+			{
+				ColliderType type = static_cast<ColliderType>(i);
+				selected->AddColliderData(type);
+			}
+			
+
+			ImGui::Separator();
+
+			auto& cols = selected->colliderDatas;
+
+			for (int i = 0; i < static_cast<int>(cols.size()); ++i)
 			{
 				ImGui::PushID(i);
+
 				ColliderData& c = *cols[i];
 				bool changed = false;
 
-				static const char* names[] = { "None", "Box", "Sphere", "Capsule", "Oriented Box" };
+				static const char* names[] =
+				{
+					"None", "Box", "Sphere", "Capsule", "Oriented Box"
+				};
+
 				int t = c.colliderType;
-				if (ImGui::Combo("Type", &t, names, 5)) { c.colliderType = t; changed = true; }
+
+				if (ImGui::Combo("Type", &t, names, IM_ARRAYSIZE(names)))
+				{
+					c.colliderType = t;
+					changed = true;
+				}
+
 				using namespace DirectX;
 
 				if (c.colliderType == BOX || c.colliderType == ORIENTED_BOX)
 				{
-					
-					// show min/max as Center + Size, like Unity
-					XMFLOAT3 center{ (c.min.x + c.max.x) * 0.5f, (c.min.y + c.max.y) * 0.5f, (c.min.z + c.max.z) * 0.5f };
-					XMFLOAT3 size{ c.max.x - c.min.x, c.max.y - c.min.y, c.max.z - c.min.z };
-
-					bool e = false;
-					e |= ImGui::DragFloat3("Center", &center.x, 0.05f);
-					e |= ImGui::DragFloat3("Size", &size.x, 0.05f, 0.001f, 1000.0f);
-					if (e)
+					XMFLOAT3 center
 					{
-						c.min = { center.x - size.x * 0.5f, center.y - size.y * 0.5f, center.z - size.z * 0.5f };
-						c.max = { center.x + size.x * 0.5f, center.y + size.y * 0.5f, center.z + size.z * 0.5f };
+						(c.min.x + c.max.x) * 0.5f,
+						(c.min.y + c.max.y) * 0.5f,
+						(c.min.z + c.max.z) * 0.5f
+					};
+
+					XMFLOAT3 size
+					{
+						c.max.x - c.min.x,
+						c.max.y - c.min.y,
+						c.max.z - c.min.z
+					};
+
+					bool edited = false;
+
+					edited |= ImGui::DragFloat3("Center", &center.x, 0.05f);
+					edited |= ImGui::DragFloat3("Size", &size.x, 0.05f, 0.001f, 1000.0f);
+
+					if (edited)
+					{
+						c.min =
+						{
+							center.x - size.x * 0.5f,
+							center.y - size.y * 0.5f,
+							center.z - size.z * 0.5f
+						};
+
+						c.max =
+						{
+							center.x + size.x * 0.5f,
+							center.y + size.y * 0.5f,
+							center.z + size.z * 0.5f
+						};
+
 						changed = true;
 					}
 				}
 				else if (c.colliderType == SPHERE)
 				{
-					// center stored as the middle of min/max
-					XMFLOAT3 center{ (c.min.x + c.max.x) * 0.5f, (c.min.y + c.max.y) * 0.5f, (c.min.z + c.max.z) * 0.5f };
+					XMFLOAT3 center
+					{
+						(c.min.x + c.max.x) * 0.5f,
+						(c.min.y + c.max.y) * 0.5f,
+						(c.min.z + c.max.z) * 0.5f
+					};
+
 					if (ImGui::DragFloat3("Center", &center.x, 0.05f))
 					{
-						c.min = c.max = center;   // only the center matters for a sphere
+						c.min = c.max = center;
 						changed = true;
 					}
-					changed |= ImGui::DragFloat("Radius", &c.radius, 0.05f, 0.001f, 1000.0f);
+
+					changed |= ImGui::DragFloat(
+						"Radius", &c.radius, 0.05f, 0.001f, 1000.0f);
 				}
 				else if (c.colliderType == CAPSULE)
 				{
-					// same center handling as the sphere
-					changed |= ImGui::DragFloat("Radius", &c.radius, 0.05f, 0.001f, 1000.0f);
-					changed |= ImGui::DragFloat("Height", &c.height, 0.05f, c.radius * 2.0f, 1000.0f);
+					changed |= ImGui::DragFloat(
+						"Radius", &c.radius, 0.05f, 0.001f, 1000.0f);
+
+					changed |= ImGui::DragFloat(
+						"Height", &c.height, 0.05f, c.radius * 2.0f, 1000.0f);
 				}
 
-				if (changed) c.edited = true;
+				if (changed)
+					c.edited = true;
 
-				if (ImGui::Button("Remove")) { cols.erase(cols.begin() + i); ImGui::PopID(); break; }
+				if (ImGui::Button("Remove"))
+				{
+					cols.erase(cols.begin() + i);
+					ImGui::PopID();
+					break;
+				}
+
 				ImGui::PopID();
 			}
 		}

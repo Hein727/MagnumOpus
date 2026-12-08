@@ -4,9 +4,6 @@
 #include <DirectXMath.h>
 #include <wrl.h>
 
-// The index of the collider that will always be there
-#define DEFAULT_UNIVERSAL_COLLIDER_INDEX 0
-
 enum ColliderType
 {
 	NONE = 0,
@@ -31,8 +28,6 @@ public:
 		DirectX::XMFLOAT2 padding;
 	};
 	ConstantBufferData constantBufferData;
-
-	int index = -1;
 	DirectX::XMFLOAT4X4 worldMatrix{ 1.0f, 0.0f, 0.0f, 0.0f,
 									 0.0f, 1.0f, 0.0f, 0.0f,
 									 0.0f, 0.0f, 1.0f, 0.0f,
@@ -50,6 +45,12 @@ public:
 	void CalculateRenderValues();
 	bool renderValuesCalculated = false;
 
+	template<class T>
+	void serialize(T& archive)
+	{
+		archive(worldMatrix, center, extents, colliderType, min, max, boxCorners, radius, height);
+	}
+
 protected:
 
 	// For boxes
@@ -60,6 +61,8 @@ protected:
 		{0,4}, {1,5}, {2,6}, {3,7}
 	};
 	DirectX::XMFLOAT4 rotationQuat{ 0.0f, 0.0f, 0.0f, 1.0f };
+
+	
 };
 
 class ColliderRenderer
