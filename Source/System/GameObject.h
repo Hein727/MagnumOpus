@@ -126,7 +126,7 @@ public:
 	template<class T>
 	void serialize(T& archive)
 	{
-		archive(translation, scale, rotation, hasCollider, tag, hasShadow, *colliderDatas);
+		archive(translation, scale, rotation, hasCollider, tag, hasShadow);
 	}
 };
 
